@@ -65,7 +65,9 @@ export const TEXTOS_RELATORIO = {
     rotuloEquipe: 'Equipe:',
     secaoEixos: 'EIXOS TEMÁTICOS TRABALHADOS',
     secaoAlunos: 'ALUNOS',
+    descricao: 'DESCRIÇÃO DA ATIVIDADE',
     observacoes: 'OBSERVAÇÕES',
+    semColeta: ' (sem coleta individual)',
     semEixos: 'Nenhum eixo selecionado.',
     colNome: 'ALUNO',
     colNascimento: 'NASCIMENTO',
@@ -444,7 +446,12 @@ export const RelatorioPDF = ({ dados }) => {
                         dados.eixosTematicos.map((eixo, i) => (
                             <View key={i} style={styles.eixoItem}>
                                 <Text style={styles.bulletEixo}>•</Text>
-                                <Text style={styles.eixoTexto}>{eixo}</Text>
+                                <Text style={styles.eixoTexto}>
+                                    {eixo}
+                                    {(dados.eixosSemColeta || []).includes(eixo) && (
+                                        <Text style={{ color: CORES_RELATORIO.textoSuave }}>{TEXTOS_RELATORIO.semColeta}</Text>
+                                    )}
+                                </Text>
                             </View>
                         ))
                     ) : (
@@ -453,6 +460,14 @@ export const RelatorioPDF = ({ dados }) => {
                         </Text>
                     )}
                 </View>
+
+                {/* descricao da atividade */}
+                {dados.descricao && (
+                    <View style={styles.notesBox}>
+                        <Text style={styles.notesTitle}>{TEXTOS_RELATORIO.descricao}</Text>
+                        <Text style={styles.notesText}>{dados.descricao}</Text>
+                    </View>
+                )}
 
                 {/* observacoes */}
                 {dados.observacoes && (

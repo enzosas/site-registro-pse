@@ -10,7 +10,6 @@ export function TelaResumo() {
     const {
         totalEtapas,
         gerarObjetoRelatorio,
-        observacoes,
         copiado,
         erroCopiar,
         handleCopiarResumo,
@@ -56,10 +55,16 @@ export function TelaResumo() {
                     <p className='app__resumo__subtitle'>Eixos Selecionados</p>
                     <>
                         {dados.eixosTematicos.map((eixo, index) => (
-                            <p key={index}>{eixo}</p>
+                            <p key={index}>
+                                {eixo}
+                                {dados.eixosSemColeta.includes(eixo) && (
+                                    <span className='app__resumo__sem-coleta'> (sem coleta individual)</span>
+                                )}
+                            </p>
                         ))}
                     </>
-                    {observacoes && <p>Observações: {dados.observacoes}</p>}
+                    {dados.descricao && <p>Descrição da atividade: {dados.descricao}</p>}
+                    {dados.observacoes && <p>Observações: {dados.observacoes}</p>}
                 </div>
                 <div className='app__resumo'>
                     <p className='app__resumo__subtitle'>Alunos que participaram da ação</p>

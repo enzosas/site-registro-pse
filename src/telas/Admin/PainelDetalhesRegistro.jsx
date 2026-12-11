@@ -40,6 +40,7 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
     const jaExportado = Boolean(registro.exportado_outro_sistema);
     const alunos = Array.isArray(registro.alunos_dados) ? registro.alunos_dados : [];
     const eixos = Array.isArray(registro.eixos_tematicos) ? registro.eixos_tematicos : [];
+    const eixosSemColeta = Array.isArray(registro.eixos_sem_coleta) ? registro.eixos_sem_coleta : [];
 
     const dadosRelatorio = {
         data: `${Formatadores.formatarDataIso(registro.data_atividade)} - Turno da ${registro.turno || '-'}`,
@@ -48,6 +49,8 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
         profissionaisResponsaveis: registro.profissionais || [],
         Registrador: registro.registrador_nome || '',
         eixosTematicos: eixos,
+        eixosSemColeta,
+        descricao: registro.descricao || '',
         observacoes: registro.observacoes || '',
         alunosPresentes: alunos,
     };
@@ -121,9 +124,15 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
                 <>
                     {eixos.length === 0 && <p>-</p>}
                     {eixos.map((eixo, index) => (
-                        <p key={index}>{eixo}</p>
+                        <p key={index}>
+                            {eixo}
+                            {eixosSemColeta.includes(eixo) && (
+                                <span className="app__resumo__sem-coleta"> (sem coleta individual)</span>
+                            )}
+                        </p>
                     ))}
                 </>
+                {registro.descricao && <p>Descrição da atividade: {registro.descricao}</p>}
                 {registro.observacoes && <p>Observações: {registro.observacoes}</p>}
             </div>
             <div className="app__resumo">

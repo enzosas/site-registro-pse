@@ -62,6 +62,9 @@ export function useRegistroPSE() {
     // Etapa 5: Eixos temáticos
     const [idsEixosSelecionados, setIdsEixosSelecionados] = useState([]);
     const [nomeEixoLocal, setNomeEixoLocal] = useState('');
+    // eixos com coleta por aluno em que a pessoa desligou a coleta (só atividade educativa)
+    const [idsEixosSemColeta, setIdsEixosSemColeta] = useState([]);
+    const [descricao, setDescricao] = useState('');
     const [observacoes, setObservacoes] = useState('');
 
     // Etapa 6: Presença de alunos
@@ -118,10 +121,12 @@ export function useRegistroPSE() {
     };
 
     // Avaliações ativas conforme os eixos selecionados
-    const temAntropometria = idsEixosSelecionados.includes(Constantes.EIXOS_ID.ANTROPOMETRIA);
-    const temVacinacao = idsEixosSelecionados.includes(Constantes.EIXOS_ID.VACINACAO);
-    const temSaudeOcular = idsEixosSelecionados.includes(Constantes.EIXOS_ID.SAUDE_OCULAR);
-    const temSaudeAuditiva = idsEixosSelecionados.includes(Constantes.EIXOS_ID.SAUDE_AUDITIVA);
+    const comColeta = (idEixo) =>
+        idsEixosSelecionados.includes(idEixo) && !idsEixosSemColeta.includes(idEixo);
+    const temAntropometria = comColeta(Constantes.EIXOS_ID.ANTROPOMETRIA);
+    const temVacinacao = comColeta(Constantes.EIXOS_ID.VACINACAO);
+    const temSaudeOcular = comColeta(Constantes.EIXOS_ID.SAUDE_OCULAR);
+    const temSaudeAuditiva = comColeta(Constantes.EIXOS_ID.SAUDE_AUDITIVA);
     const temEixoLocal = idsEixosSelecionados.includes(Constantes.EIXOS_ID.TEMATICA_LOCAL);
     const temAvaliacaoIndividual =
         temAntropometria || temVacinacao || temSaudeOcular || temSaudeAuditiva;
@@ -278,7 +283,22 @@ export function useRegistroPSE() {
         setIdsEixosSelecionados((prev) =>
             prev.includes(idEixo) ? prev.filter((id) => id !== idEixo) : [...prev, idEixo]
         );
+        // ao (des)marcar o eixo, a coleta volta ao padrão: ligada
+        setIdsEixosSemColeta((prev) => prev.filter((id) => id !== idEixo));
     };
+
+    // Liga/desliga a coleta por aluno de um eixo marcado
+    const toggleColetaEixo = (idEixo) => {
+        setIdsEixosSemColeta((prev) =>
+            prev.includes(idEixo) ? prev.filter((id) => id !== idEixo) : [...prev, idEixo]
+        );
+    };
+
+    const eixosSemColetaSelecionados = () =>
+        Formatadores.formatarEixosTematicosSelecionados(
+            idsEixosSemColeta.filter((id) => idsEixosSelecionados.includes(id)),
+            nomeEixoLocal
+        );
 
     const handleAtualizarDadosAluno = (campo, valor) => {
         if (!alunoAtualTelaAntropometria) return;
@@ -394,6 +414,8 @@ export function useRegistroPSE() {
             profissionaisResponsaveis: profissionaisResponsaveis,
             Registrador: nomeUsuario,
             eixosTematicos: Formatadores.formatarEixosTematicosSelecionados(idsEixosSelecionados, nomeEixoLocal),
+            eixosSemColeta: eixosSemColetaSelecionados(),
+            descricao: descricao,
             observacoes: observacoes,
             alunosPresentes: alunosOrdenados
                 .filter((aluno) => idsAlunosPresentes.includes(aluno.id))
@@ -439,6 +461,8 @@ export function useRegistroPSE() {
             usuarioId: usuarioId || null,
             registradorNome: nomeUsuario || '',
             eixosTematicos: Formatadores.formatarEixosTematicosSelecionados(idsEixosSelecionados, nomeEixoLocal),
+            eixosSemColeta: relatorio.eixosSemColeta,
+            descricao: descricao || '',
             observacoes: observacoes || '',
             alunosDados: relatorio.alunosPresentes,
         };
@@ -486,8 +510,11 @@ export function useRegistroPSE() {
             `Data de realização: ${dados.data}`,
             '',
             'Eixos Selecionados:',
-            ...dados.eixosTematicos.map((eixo) => `- ${eixo}`),
-            `Observações: ${dados.observacoes}`,
+            ...dados.eixosTematicos.map((eixo) =>
+                dados.eixosSemColeta.includes(eixo) ? `- ${eixo} (sem coleta individual)` : `- ${eixo}`
+            ),
+            `Descrição da atividade: ${dados.descricao}`,
+            ...(dados.observacoes ? [`Observações: ${dados.observacoes}`] : []),
             '',
             'Alunos que participaram da ação:',
         ];
@@ -544,6 +571,8 @@ export function useRegistroPSE() {
         setNovoAlunoDataNascimento('');
         setIdsEixosSelecionados([]);
         setNomeEixoLocal('');
+        setIdsEixosSemColeta([]);
+        setDescricao('');
         setObservacoes('');
         setIdsAlunosPresentes([]);
         idsAlunosJaExibidosRef.current = new Set();
@@ -595,6 +624,8 @@ export function useRegistroPSE() {
                 ubsManualTexto,
                 idsEixosSelecionados,
                 nomeEixoLocal,
+                idsEixosSemColeta,
+                descricao,
                 observacoes,
                 idsAlunosPresentes,
                 idsAlunosJaExibidos: [...idsAlunosJaExibidosRef.current],
@@ -609,7 +640,7 @@ export function useRegistroPSE() {
         registroEmAndamento, usuarioId, registroSalvo, registroNaFila, idCliente, etapaAtualId,
         dia, mes, ano, turno, profissionaisResponsaveis, escolaSelecionada, turmaSelecionada,
         escolaManual, turmaManual, ubsManualTexto, idsEixosSelecionados, nomeEixoLocal,
-        observacoes, idsAlunosPresentes, dadosAlunos, alunoAtualIndex,
+        idsEixosSemColeta, descricao, observacoes, idsAlunosPresentes, dadosAlunos, alunoAtualIndex,
     ]);
 
     const NOMES_ETAPAS = {
@@ -648,7 +679,15 @@ export function useRegistroPSE() {
         setUbsManualTexto(dados.ubsManualTexto || '');
         setIdsEixosSelecionados(dados.idsEixosSelecionados || []);
         setNomeEixoLocal(dados.nomeEixoLocal || '');
-        setObservacoes(dados.observacoes || '');
+        setIdsEixosSemColeta(dados.idsEixosSemColeta || []);
+        if (dados.descricao === undefined) {
+            // rascunho da versão anterior: o campo "observacoes" era a descrição
+            setDescricao(dados.observacoes || '');
+            setObservacoes('');
+        } else {
+            setDescricao(dados.descricao || '');
+            setObservacoes(dados.observacoes || '');
+        }
         setIdsAlunosPresentes(dados.idsAlunosPresentes || []);
         const jaExibidos = idsAlunosJaExibidosRef.current;
         jaExibidos.clear();
@@ -892,6 +931,10 @@ export function useRegistroPSE() {
         temEixoLocal,
         nomeEixoLocal,
         setNomeEixoLocal,
+        idsEixosSemColeta,
+        toggleColetaEixo,
+        descricao,
+        setDescricao,
         observacoes,
         setObservacoes,
 

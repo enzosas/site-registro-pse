@@ -514,6 +514,11 @@ const AJUSTES_SALVAR = {
 };
 
 export async function salvarRegistroAtividadeDB(payload) {
+    // Registros guardados na fila por uma versão anterior do app não têm "descricao":
+    // nessa versão, o campo "observacoes" era a descrição da atividade.
+    const versaoAntiga = payload.descricao === undefined;
+    const descricao = versaoAntiga ? payload.observacoes : payload.descricao;
+    const observacoes = versaoAntiga ? null : payload.observacoes;
     try {
         const { data, error, status } = await supabase
             .from('registros_atividade')
@@ -530,7 +535,9 @@ export async function salvarRegistroAtividadeDB(payload) {
                     usuario_id: payload.usuarioId || null,
                     registrador_nome: payload.registradorNome,
                     eixos_tematicos: payload.eixosTematicos,
-                    observacoes: payload.observacoes || null,
+                    eixos_sem_coleta: payload.eixosSemColeta?.length ? payload.eixosSemColeta : null,
+                    descricao: descricao || null,
+                    observacoes: observacoes || null,
                     alunos_dados: payload.alunosDados,
                 },
             ])
@@ -578,6 +585,8 @@ export async function carregarRegistrosAtividadeDB({
                 usuario_id,
                 registrador_nome,
                 eixos_tematicos,
+                eixos_sem_coleta,
+                descricao,
                 observacoes,
                 alunos_dados,
                 exportado_outro_sistema,

@@ -1,5 +1,6 @@
 import { useRegistro } from '../../context/RegistroPSEContext';
 import { IconeVoltar } from '../Icones';
+import { Fragment } from 'react';
 import * as Constantes from '../../utils/constantes';
 
 export function Etapa5Eixos() {
@@ -9,6 +10,10 @@ export function Etapa5Eixos() {
         temEixoLocal,
         nomeEixoLocal,
         setNomeEixoLocal,
+        idsEixosSemColeta,
+        toggleColetaEixo,
+        descricao,
+        setDescricao,
         observacoes,
         setObservacoes,
         prepararPresenca,
@@ -29,16 +34,40 @@ export function Etapa5Eixos() {
             </p>
             <div className='app__tela-com-lista__gap'>
                 <div className='app__list'>
-                    {Constantes.EIXOS_TEMATICOS.map((eixo) => (
-                        <label key={eixo.id}>
-                            <input
-                                type="checkbox"
-                                checked={idsEixosSelecionados.includes(eixo.id)}
-                                onChange={() => toggleEixo(eixo.id)}
-                            />
-                            {eixo.label}
-                        </label>
-                    ))}
+                    {Constantes.EIXOS_TEMATICOS.map((eixo) => {
+                        const marcado = idsEixosSelecionados.includes(eixo.id);
+                        const oQueColeta = Constantes.COLETA_POR_EIXO[eixo.id];
+                        const coletaLigada = !idsEixosSemColeta.includes(eixo.id);
+                        return (
+                            <Fragment key={eixo.id}>
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        checked={marcado}
+                                        onChange={() => toggleEixo(eixo.id)}
+                                    />
+                                    {eixo.label}
+                                </label>
+                                {marcado && oQueColeta && (
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={coletaLigada}
+                                        className="app__eixo-coleta"
+                                        onClick={() => toggleColetaEixo(eixo.id)}
+                                    >
+                                        <span className="app__eixo-coleta__texto">
+                                            <span className="app__eixo-coleta__titulo">Coletar dados de cada aluno</span>
+                                            <span className="app__eixo-coleta__detalhe">
+                                                {coletaLigada ? oQueColeta : 'Desligado: atividade sem coleta individual'}
+                                            </span>
+                                        </span>
+                                        <span className="app__eixo-coleta__chave" aria-hidden="true" />
+                                    </button>
+                                )}
+                            </Fragment>
+                        );
+                    })}
                 </div>
                 {temEixoLocal && (
                     <div className='app__input-group'>
@@ -52,10 +81,21 @@ export function Etapa5Eixos() {
                     </div>
                 )}
                 <div className='app__input-group'>
-                    <label>Descrição da atividade realizada</label>
+                    <label htmlFor="etapa5-descricao">Descrição da atividade realizada</label>
                     <input
+                        id="etapa5-descricao"
                         type="text"
                         placeholder="Descreva brevemente a atividade realizada"
+                        value={descricao}
+                        onChange={(e) => setDescricao(e.target.value)}
+                    />
+                </div>
+                <div className='app__input-group'>
+                    <label htmlFor="etapa5-observacoes">Observações (opcional)</label>
+                    <input
+                        id="etapa5-observacoes"
+                        type="text"
+                        placeholder="Ex.: alunos faltaram por chuva, material insuficiente"
                         value={observacoes}
                         onChange={(e) => setObservacoes(e.target.value)}
                     />

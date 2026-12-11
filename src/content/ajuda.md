@@ -34,7 +34,9 @@ Pesquise e selecione a escola na lista. Se a escola não estiver cadastrada, toq
 Selecione uma ou mais turmas que participaram da atividade. Se alguma turma não estiver na lista, toque em **A turma não está na lista** e informe apenas o nome dela: a escola escolhida é mantida.
 
 #### Eixos temáticos
-Selecione todos os eixos temáticos trabalhados na atividade. Se marcar **Temática Local**, informe o nome do tema. Use o campo **Descrição da atividade realizada** para descrever brevemente a ação.
+Selecione todos os eixos temáticos trabalhados na atividade. Se marcar **Temática Local**, informe o nome do tema. Use o campo **Descrição da atividade realizada** para descrever brevemente a ação e, se precisar, o campo **Observações** para registrar algo a mais (ex.: alunos faltaram por chuva).
+
+Os eixos de alimentação saudável (antropometria), situação vacinal, saúde ocular e saúde auditiva mostram a chave **Coletar dados de cada aluno**, que vem ligada. Se a ação desse eixo foi só educativa, sem medir ou avaliar os alunos, desligue a chave: o aplicativo não pedirá esses dados e o registro indicará "sem coleta individual".
 
 #### Lista de presença
 Os alunos das turmas selecionadas aparecem já marcados como presentes. Desmarque quem não participou ou use **Desmarcar todos / Marcar todos**.

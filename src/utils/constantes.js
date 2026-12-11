@@ -16,6 +16,15 @@ export const EIXOS_ID = {
 	TEMATICA_LOCAL: 15,
 };
 
+// Eixos que pedem coleta por aluno e o que é coletado em cada um
+// (a pessoa pode desligar a coleta quando a ação foi só educativa)
+export const COLETA_POR_EIXO = Object.freeze({
+	[EIXOS_ID.ANTROPOMETRIA]: 'peso e altura',
+	[EIXOS_ID.VACINACAO]: 'situação vacinal',
+	[EIXOS_ID.SAUDE_AUDITIVA]: 'saúde auditiva (normal ou alterada)',
+	[EIXOS_ID.SAUDE_OCULAR]: 'saúde ocular (normal ou alterada)',
+});
+
 export const EIXOS_TEMATICOS = [
 	{ id: EIXOS_ID.SAUDE_AMBIENTAL, label: "1. Saúde ambiental (ações de combate ao mosquito Aedes aegypti)" },
 	{ id: EIXOS_ID.ATIVIDADE_FISICA, label: "2. Promoção da atividade física (práticas corporais)" },
