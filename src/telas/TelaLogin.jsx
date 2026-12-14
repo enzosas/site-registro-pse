@@ -41,18 +41,26 @@ export function TelaLogin({ onVoltar, onEsqueciSenha }) {
                 <p>Santa Maria, RS</p>
                 <div className='login__input-group'>
                     <div className='app__input-group'>
-                        <label>login</label>
+                        <label htmlFor="login-email">e-mail</label>
                         <input
-                            type="text"
+                            id="login-email"
+                            type="email"
+                            inputMode="email"
+                            autoComplete="email"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
                             value={loginInput}
                             onChange={(e) => setLoginInput(e.target.value)}
                             required
                         />
                     </div>
                     <div className='app__input-group'>
-                        <label>senha</label>
+                        <label htmlFor="login-senha">senha</label>
                         <input
+                            id="login-senha"
                             type="password"
+                            autoComplete="current-password"
                             value={senhaInput}
                             onChange={(e) => setSenhaInput(e.target.value)}
                             required
