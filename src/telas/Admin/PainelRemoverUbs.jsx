@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { deletarUbsDB } from '../../services/supabaseService';
 import { useDados } from '../../context/DadosContext';
 import { AvisoErro } from '../../components/AvisoErro';
+import { useDialogo } from '../../context/DialogoContext';
 
 export function PainelRemoverUbs({ onSucesso }) {
     const { listaUbs, recarregarUbs, carregandoDados: carregando } = useDados();
+    const { confirmar, avisar } = useDialogo();
 
     const [ubsTexto, setUbsTexto] = useState('');
     const [excluindo, setExcluindo] = useState(false);
@@ -19,9 +21,18 @@ export function PainelRemoverUbs({ onSucesso }) {
         e.preventDefault();
         if (!isFormValido || excluindo || carregando) return;
 
-        const confirmou = window.confirm(
-            `Tem a certeza de que deseja eliminar a UBS "${ubsEncontrada.nome}"? As escolas associadas a ela ficarão sem vínculo.`
-        );
+        const confirmou = await confirmar({
+            titulo: 'Remover UBS?',
+            texto: (
+                <>
+                    <strong>{ubsEncontrada.nome}</strong> será removida. As escolas ligadas a ela ficarão sem
+                    vínculo com nenhuma UBS.
+                </>
+            ),
+            botaoConfirmar: 'Remover UBS',
+            perigo: true,
+            icone: 'alerta',
+        });
         if (!confirmou) return;
 
         setMensagemErro(null);
@@ -35,7 +46,7 @@ export function PainelRemoverUbs({ onSucesso }) {
         }
 
         await recarregarUbs();
-        alert('UBS eliminada com sucesso!');
+        avisar('UBS removida com sucesso');
         if (onSucesso) {
             onSucesso();
         }

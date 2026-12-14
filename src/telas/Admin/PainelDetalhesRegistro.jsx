@@ -7,6 +7,7 @@ import { TIPO_USUARIO } from '../../utils/constantes';
 import { marcarRegistroComoExportadoDB } from '../../services/supabaseService';
 import * as Formatadores from '../../utils/formatadores';
 import { AvisoErro } from '../../components/AvisoErro';
+import { useDialogo } from '../../context/DialogoContext';
 import { erroLocal } from '../../utils/mensagensErro';
 
 export const PERMISSOES_GERAR_PDF = [
@@ -23,6 +24,7 @@ export const PERMISSOES_LANCAR_MV = [
 
 export function PainelDetalhesRegistro({ registro: registroInicial }) {
     const { usuarioId, nomeUsuario, tipoUsuario } = useAuth();
+    const { confirmar, avisar } = useDialogo();
     const [registro, setRegistro] = useState(registroInicial);
     const [marcando, setMarcando] = useState(false);
     // muda a cada "Tentar de novo" para gerar o PDF outra vez
@@ -62,9 +64,16 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
     const handleMarcarComoLancado = async () => {
         if (!podeMarcarLancado || jaExportado || marcando) return;
 
-        const confirmou = window.confirm(
-            `Deseja marcar este registro como lançado no sistema MV? O responsável pelo lançamento será "${nomeUsuario || 'usuário logado'}".`
-        );
+        const confirmou = await confirmar({
+            titulo: 'Marcar como lançado no MV?',
+            texto: (
+                <>
+                    O lançamento ficará registrado em nome de <strong>{nomeUsuario || 'usuário logado'}</strong>.
+                    Depois de marcado, não é possível desfazer pela tela.
+                </>
+            ),
+            botaoConfirmar: 'Marcar como lançado',
+        });
         if (!confirmou) return;
 
         setErro(null);
@@ -82,7 +91,7 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
             exportador_nome: nomeUsuario,
         });
 
-        alert('Registro marcado como lançado no sistema MV com sucesso!');
+        avisar('Registro marcado como lançado no MV');
     };
 
     const formatarDataHoraLancamento = (timestamp) => {

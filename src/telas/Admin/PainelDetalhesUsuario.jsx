@@ -3,6 +3,7 @@ import { deletarUsuarioDB } from '../../services/supabaseService';
 import * as Formatadores from '../../utils/formatadores';
 import { useAuth } from '../../context/AuthContext';
 import { AvisoErro } from '../../components/AvisoErro';
+import { useDialogo } from '../../context/DialogoContext';
 import { erroDeValidacao } from '../../utils/mensagensErro';
 
 const EMAIL_PROTEGIDO = (import.meta.env.VITE_EMAIL_PROTEGIDO || '').trim().toLowerCase();
@@ -13,6 +14,7 @@ export function PainelDetalhesUsuario({
     onSucessoExclusao
 }) {
     const { usuarioId: usuarioLogadoId } = useAuth();
+    const { confirmar, avisar } = useDialogo();
 
     const [deletando, setDeletando] = useState(false);
     const [mensagemErro, setMensagemErro] = useState(null); // explicação do erro (cartão)
@@ -35,9 +37,17 @@ export function PainelDetalhesUsuario({
             return;
         }
 
-        const confirmou = window.confirm(
-            `Tem certeza de que deseja excluir o usuário "${usuario.nome}"? Esta ação não pode ser desfeita.`
-        );
+        const confirmou = await confirmar({
+            titulo: 'Excluir usuário?',
+            texto: (
+                <>
+                    <strong>{usuario.nome}</strong> perde o acesso ao app. Esta ação não pode ser desfeita.
+                </>
+            ),
+            botaoConfirmar: 'Excluir usuário',
+            perigo: true,
+            icone: 'alerta',
+        });
         if (!confirmou) return;
 
         setMensagemErro(null);
@@ -50,7 +60,7 @@ export function PainelDetalhesUsuario({
             return;
         }
 
-        alert('Usuário excluído com sucesso!');
+        avisar('Usuário excluído com sucesso');
         if (onSucessoExclusao) {
             onSucessoExclusao();
         }

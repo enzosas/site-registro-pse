@@ -127,6 +127,8 @@ export function AuthProvider({ children }) {
     const [ubsIdUsuario, setUbsIdUsuario] = useState(null);
     const [mensagemErro, setMensagemErro] = useState(null); // explicação do erro de login (cartão)
     const [mensagemInfo, setMensagemInfo] = useState(''); // aviso de sucesso (ex.: senha redefinida)
+    // mostra o aviso "Sessão encerrada" na tela inicial e no login depois do logout por inatividade
+    const [sessaoEncerradaPorInatividade, setSessaoEncerradaPorInatividade] = useState(false);
 
     // Se a página for recarregada no meio da troca de senha, continua na tela "Nova senha"
     // (o link do e-mail é de uso único e já foi consumido, então não dá para abri-lo de novo)
@@ -181,6 +183,7 @@ export function AuthProvider({ children }) {
         registrarUltimaAtividade();
         aplicarUsuario(resultado);
         setMensagemErro(null);
+        setSessaoEncerradaPorInatividade(false);
         return true;
     };
 
@@ -313,9 +316,7 @@ export function AuthProvider({ children }) {
             limparUltimaAtividade();
             limparUsuario();
             await deslogarUsuario();
-            window.alert(
-                'Sua sessão foi encerrada após 30 minutos sem atividade. Entre novamente para continuar.'
-            );
+            setSessaoEncerradaPorInatividade(true);
         };
 
         const verificar = () => {
@@ -369,6 +370,7 @@ export function AuthProvider({ children }) {
                 mensagemErro,
                 setMensagemErro,
                 mensagemInfo,
+                sessaoEncerradaPorInatividade,
                 setMensagemInfo,
                 recuperandoSenha,
                 linkRecuperacaoInvalido,

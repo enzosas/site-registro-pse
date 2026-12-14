@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { vincularEscolasAUbsDB } from '../../services/supabaseService';
 import { useDados } from '../../context/DadosContext';
 import { AvisoErro } from '../../components/AvisoErro';
+import { useDialogo } from '../../context/DialogoContext';
 import { erroDeValidacao } from '../../utils/mensagensErro';
 
 const OPCAO_SEM_UBS = 'Sem UBS (Desvincular)';
 
 export function PainelEditarEscolaUbs({ onSucesso }) {
+    const { avisar } = useDialogo();
     const {
         escolas: listaEscolas,
         listaUbs,
@@ -96,7 +98,7 @@ export function PainelEditarEscolaUbs({ onSucesso }) {
         }
 
         await recarregarEscolas();
-        alert(ehDesvinculacao ? 'Vínculo removido com sucesso!' : 'Vinculação salva com sucesso!');
+        avisar(ehDesvinculacao ? 'Vínculo removido com sucesso' : 'Vínculo salvo com sucesso');
         if (onSucesso) {
             onSucesso();
         }

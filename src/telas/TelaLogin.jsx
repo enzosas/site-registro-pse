@@ -7,7 +7,7 @@ import { AvisoErro } from '../components/AvisoErro';
 import { AvisoCartao } from '../components/AvisoCartao';
 
 export function TelaLogin({ onVoltar, onEsqueciSenha }) {
-    const { login, mensagemErro, mensagemInfo } = useAuth();
+    const { login, mensagemErro, mensagemInfo, sessaoEncerradaPorInatividade } = useAuth();
     const { setTelaAtiva, cardRef } = useRegistro();
 
     const [loginInput, setLoginInput] = useState('');
@@ -67,6 +67,11 @@ export function TelaLogin({ onVoltar, onEsqueciSenha }) {
                         />
                     </div>
 {mensagemInfo && <AvisoCartao tipo="sucesso" titulo={mensagemInfo} emFundoBranco />}
+                    {sessaoEncerradaPorInatividade && !mensagemErro && (
+                        <AvisoCartao tipo="pendente" titulo="Sessão encerrada" emFundoBranco>
+                            <p>Você ficou 30 minutos sem usar o app. Entre de novo para continuar; o registro em andamento foi guardado.</p>
+                        </AvisoCartao>
+                    )}
                     <AvisoErro explicacao={mensagemErro} emFundoBranco />
                 </div>
                 <div className='app__footer'>

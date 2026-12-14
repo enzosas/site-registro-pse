@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { criarUbsDB } from '../../services/supabaseService';
 import { useDados } from '../../context/DadosContext';
 import { AvisoErro } from '../../components/AvisoErro';
+import { useDialogo } from '../../context/DialogoContext';
 
 export function PainelCriarUbs({ onSucesso }) {
     const { recarregarUbs } = useDados();
+    const { avisar } = useDialogo();
     const [nome, setNome] = useState('');
     const [salvando, setSalvando] = useState(false);
     const [mensagemErro, setMensagemErro] = useState(null); // explicação do erro (cartão)
@@ -26,7 +28,7 @@ export function PainelCriarUbs({ onSucesso }) {
         }
 
         await recarregarUbs();
-        alert('UBS cadastrada com sucesso!');
+        avisar('UBS cadastrada com sucesso');
         if (onSucesso) {
             onSucesso();
         }

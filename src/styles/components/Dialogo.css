@@ -1,0 +1,182 @@
+/* Janela de confirmação do app (no lugar do window.confirm) */
+.dialogo__fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    background-color: rgba(0, 0, 0, 0.42);
+    animation: dialogo-fundo-entrar 0.15s ease;
+}
+
+:root[data-tema='escuro'] .dialogo__fundo {
+    background-color: rgba(0, 0, 0, 0.62);
+}
+
+.dialogo {
+    width: 100%;
+    max-width: 28rem;
+    max-height: calc(100% - 1.5rem);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1.125rem 1rem 1rem;
+    border-radius: 1.375rem;
+    background-color: var(--cor-frame);
+    color: var(--cor-texto);
+    box-shadow: 0 0.625rem 1.875rem -0.75rem rgba(0, 0, 0, 0.5);
+    animation: dialogo-entrar 0.18s ease;
+}
+
+.dialogo__titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.dialogo__icone {
+    display: flex;
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    color: var(--cor-botao);
+}
+
+.dialogo--perigo .dialogo__icone {
+    color: var(--cor-negative);
+}
+
+.dialogo__texto {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--cor-botao2);
+    white-space: pre-line;
+}
+
+.dialogo__texto strong {
+    color: var(--cor-texto);
+    font-weight: 600;
+}
+
+.dialogo__acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.dialogo__botao {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: var(--input-border);
+    border-radius: 1.5rem;
+    background-color: var(--cor-frame);
+    color: var(--cor-texto);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.1s ease, filter 0.2s ease;
+}
+
+.dialogo__botao--principal {
+    border-color: transparent;
+    background-color: var(--cor-botao);
+    color: #fff;
+    font-weight: 600;
+}
+
+.dialogo--perigo .dialogo__botao--principal {
+    background-color: var(--cor-negative);
+}
+
+.dialogo__botao:hover {
+    filter: brightness(0.95);
+}
+
+.dialogo__botao:active {
+    transform: scale(0.97);
+}
+
+.dialogo__botao:focus-visible {
+    outline: 0.2rem solid var(--cor-botao);
+    outline-offset: 0.15rem;
+}
+
+/* No computador, a janela fica no centro da tela */
+@media (min-width: 750px) {
+    .dialogo__fundo {
+        align-items: center;
+    }
+}
+
+/* Mensagem rápida de sucesso (no lugar do window.alert), some sozinha */
+.aviso-rapido__area {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 1001;
+    display: flex;
+    justify-content: center;
+    padding: 0 0.75rem;
+    pointer-events: none;
+}
+
+.aviso-rapido {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    max-width: 28rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 0.875rem;
+    background-color: hsl(150, 18%, 15%);
+    color: #fff;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: left;
+    box-shadow: 0 0.5rem 1.5rem -0.6rem rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    animation: aviso-rapido-entrar 0.2s ease;
+}
+
+:root[data-tema='escuro'] .aviso-rapido {
+    background-color: hsl(150, 30%, 92%);
+    color: hsl(150, 40%, 12%);
+}
+
+.aviso-rapido__icone {
+    display: flex;
+    flex-shrink: 0;
+    font-size: 1rem;
+    color: var(--cor-step);
+}
+
+@keyframes dialogo-fundo-entrar {
+    from { opacity: 0; }
+}
+
+@keyframes dialogo-entrar {
+    from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+@keyframes aviso-rapido-entrar {
+    from { opacity: 0; transform: translateY(0.5rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialogo__fundo,
+    .dialogo,
+    .aviso-rapido {
+        animation: none;
+    }
+}

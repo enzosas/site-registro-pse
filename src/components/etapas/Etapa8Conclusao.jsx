@@ -1,4 +1,5 @@
 import { useRegistro } from '../../context/RegistroPSEContext';
+import { useDialogo } from '../../context/DialogoContext';
 import { IconeVoltar, IconeCheck } from '../Icones';
 import { TELAS } from '../../utils/constantes';
 import { AvisoCartao } from '../AvisoCartao';
@@ -17,13 +18,19 @@ export function Etapa8Conclusao() {
         voltarEtapa,
     } = useRegistro();
 
+    const { confirmar } = useDialogo();
     const registroGuardado = registroSalvo || registroNaFila;
 
-    const handleRetornarInicio = () => {
+    const handleRetornarInicio = async () => {
         if (!registroGuardado) {
-            const confirmou = window.confirm(
-                'Tem certeza de que deseja voltar para o início? Os dados da atividade não estão salvos e serão perdidos.'
-            );
+            const confirmou = await confirmar({
+                titulo: 'Voltar para o início?',
+                texto: 'Os dados da atividade ainda não foram salvos e serão perdidos.',
+                botaoConfirmar: 'Voltar e descartar',
+                botaoCancelar: 'Continuar aqui',
+                perigo: true,
+                icone: 'alerta',
+            });
             if (!confirmou) return;
         }
         reiniciarRegistro();

@@ -4,6 +4,7 @@ import * as Constantes from '../utils/constantes';
 import * as Formatadores from '../utils/formatadores';
 import { TELAS, ETAPAS, TURNOS } from '../utils/constantes';
 import { useAuth } from '../context/AuthContext';
+import { useDialogo } from '../context/DialogoContext';
 import { useDados } from '../context/DadosContext';
 import { navegarComFeedback } from '../utils/delayTouch';
 import { numeroDecimal, normalizarDecimal } from '../utils/medidas';
@@ -21,6 +22,7 @@ import {
 
 export function useRegistroPSE() {
     const { usuarioId, nomeUsuario, logout, aoDeslogar, isLoggedIn } = useAuth();
+    const { confirmar } = useDialogo();
     const { escolas, listaUbs } = useDados();
 
     // Navegação global de ecrãs
@@ -703,21 +705,22 @@ export function useRegistroPSE() {
     };
 
     // Botão "Gerar Registro": oferece retomar o rascunho, se houver
-    const iniciarOuRetomarRegistro = () => {
+    const iniciarOuRetomarRegistro = async () => {
         const rascunho = lerRascunho(usuarioId);
         if (rascunho) {
-            const continuar = window.confirm(
-                `Você tem um registro não concluído:\n\n${descreverRascunho(rascunho)}\n\nDeseja continuar de onde parou?`
-            );
-            if (continuar) {
+            const resposta = await confirmar({
+                titulo: 'Registro não concluído',
+                texto: descreverRascunho(rascunho),
+                botaoConfirmar: 'Continuar de onde parei',
+                botaoCancelar: 'Descartar e começar outro',
+                icone: 'relogio',
+            });
+            if (resposta === null) return; // fechou a janela sem escolher
+            if (resposta) {
                 restaurarRascunho(rascunho.dados);
                 setTelaAtiva(TELAS.ETAPAS);
                 return;
             }
-            const descartar = window.confirm(
-                'Descartar o registro não concluído e começar um novo?\n\nOs dados dele serão perdidos.'
-            );
-            if (!descartar) return;
         }
         reiniciarRegistro();
         setIdCliente(gerarIdCliente());
@@ -776,10 +779,15 @@ export function useRegistroPSE() {
         processarFila();
     };
 
-    const descartarDaFila = (idClienteItem) => {
-        const confirmou = window.confirm(
-            'Descartar este registro? Ele não foi enviado ao banco e será perdido.'
-        );
+    const descartarDaFila = async (idClienteItem) => {
+        const confirmou = await confirmar({
+            titulo: 'Descartar este registro?',
+            texto: 'Ele não foi enviado ao banco e será perdido.',
+            botaoConfirmar: 'Descartar registro',
+            botaoCancelar: 'Manter',
+            perigo: true,
+            icone: 'alerta',
+        });
         if (!confirmou) return;
         removerDaFila(usuarioId, idClienteItem);
         setFilaEnvio(lerFila(usuarioId));

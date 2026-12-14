@@ -5,6 +5,7 @@ import { TemaProvider } from './context/TemaContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { DadosProvider } from './context/DadosContext.jsx';
 import { RegistroPSEProvider } from './context/RegistroPSEContext.jsx';
+import { DialogoProvider } from './context/DialogoContext.jsx';
 
 import './styles/variables.css';
 import './styles/global.css';
@@ -17,6 +18,7 @@ import './styles/acessibilidade.css';
 createRoot(document.getElementById('root')).render(
 	<StrictMode>
 		<TemaProvider>
+			<DialogoProvider>
 			<AuthProvider>
 				<DadosProvider>
 					<RegistroPSEProvider>
@@ -24,6 +26,7 @@ createRoot(document.getElementById('root')).render(
 					</RegistroPSEProvider>
 				</DadosProvider>
 			</AuthProvider>
+			</DialogoProvider>
 		</TemaProvider>
 	</StrictMode>
 );

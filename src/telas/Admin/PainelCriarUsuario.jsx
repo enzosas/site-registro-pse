@@ -4,11 +4,13 @@ import { useAuth } from '../../context/AuthContext';
 import { useDados } from '../../context/DadosContext';
 import { criarNovoUsuarioAdmin } from '../../services/supabaseService';
 import { AvisoErro } from '../../components/AvisoErro';
+import { useDialogo } from '../../context/DialogoContext';
 import { erroDeValidacao } from '../../utils/mensagensErro';
 
 export function PainelCriarUsuario({ onSucesso }) {
     const { tipoUsuario: tipoUsuarioLogado, escolaIdUsuario: escolaIdLogado, ubsIdUsuario: ubsIdLogado } = useAuth();
     const { escolas: listaEscolas, listaUbs, carregandoDados } = useDados();
+    const { avisar } = useDialogo();
 
     const isGestorEscola = tipoUsuarioLogado === TIPO_USUARIO.ESCOLA;
     const isGestorUbs = tipoUsuarioLogado === TIPO_USUARIO.UBS;
@@ -116,7 +118,7 @@ export function PainelCriarUsuario({ onSucesso }) {
             return;
         }
 
-        alert('Usuário criado com sucesso!');
+        avisar('Usuário criado com sucesso');
         if (onSucesso) {
             onSucesso();
         }

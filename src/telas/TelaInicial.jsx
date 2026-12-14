@@ -2,6 +2,7 @@ import '../styles/telas/TelaInicial.css';
 import { TIPO_USUARIO } from '../utils/constantes.js';
 import { AvisoCartao } from '../components/AvisoCartao';
 import { useTema } from '../context/TemaContext';
+import { useAuth } from '../context/AuthContext';
 
 export function TelaInicial({
     onComecar,
@@ -17,6 +18,7 @@ export function TelaInicial({
     onDescartarDaFila,
 }) {
     const { tema, alternarTema } = useTema();
+    const { sessaoEncerradaPorInatividade } = useAuth();
     const tipo = tipoUsuario?.toLowerCase();
 
     const podeAcessarAdmin =
@@ -35,6 +37,11 @@ export function TelaInicial({
                 <p className='app__title app__title__tela-inicial'>
                     Registro PSE<br />Online
                 </p>
+                {!isLoggedIn && sessaoEncerradaPorInatividade && (
+                    <AvisoCartao tipo="pendente" titulo="Sessão encerrada">
+                        <p>Você ficou 30 minutos sem usar o app. Entre de novo para continuar; o registro em andamento foi guardado.</p>
+                    </AvisoCartao>
+                )}
                 {pendentes.length > 0 && (
                     <AvisoCartao
                         tipo="pendente"

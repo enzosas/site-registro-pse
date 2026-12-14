@@ -6,6 +6,7 @@ import { processarZipTurmas } from '../../utils/parserPlanilhas';
 import { calcularDiffTurmas } from '../../utils/comparadorDiffTurmas';
 import { supabase } from '../../services/supabaseClient';
 import { AvisoErro } from '../../components/AvisoErro';
+import { useDialogo } from '../../context/DialogoContext';
 import { explicarErro, erroLocal } from '../../utils/mensagensErro';
 
 // Erro do banco com a explicação já pronta para o cartão
@@ -14,6 +15,7 @@ import { AvisoCartao } from '../../components/AvisoCartao';
 
 export function PainelAtualizarTurmas({ onSucesso, onVoltar }) {
     const { escolas: escolasAtuais, recarregarTodosDados } = useDados();
+    const { confirmar, avisar } = useDialogo();
 
     // estados do fluxo de upload e sincronizacao
     const [arquivoNome, setArquivoNome] = useState('');
@@ -84,13 +86,15 @@ export function PainelAtualizarTurmas({ onSucesso, onVoltar }) {
             diffResultado.totalEscolasNovas === 0 &&
             diffResultado.detalhesPorEscola.length === 0
         ) {
-            alert('Não há nenhuma alteração a ser salva. Todos os dados do arquivo já estão idênticos ao banco!');
+            avisar('Nada a salvar: os dados do arquivo já são iguais aos do banco');
             return;
         }
 
-        const confirmou = window.confirm(
-            'Tem certeza de que deseja atualizar as turmas e alunos no banco de dados? Apenas as escolas com alterações serão modificadas.'
-        );
+        const confirmou = await confirmar({
+            titulo: 'Atualizar turmas e alunos?',
+            texto: 'Só as escolas com alterações serão modificadas no banco de dados.',
+            botaoConfirmar: 'Atualizar turmas',
+        });
         if (!confirmou) return;
 
         setSalvandoBanco(true);
@@ -198,7 +202,11 @@ export function PainelAtualizarTurmas({ onSucesso, onVoltar }) {
             // 6. recarrega o contexto global da aplicacao
             await recarregarTodosDados();
 
-            alert(`${registrosParaSalvar.length} escola(s) atualizada(s) com sucesso no banco de dados!`);
+            avisar(
+                registrosParaSalvar.length === 1
+                    ? '1 escola atualizada com sucesso'
+                    : `${registrosParaSalvar.length} escolas atualizadas com sucesso`
+            );
             if (onSucesso) onSucesso();
         } catch (err) {
             console.error('falha na sincronizacao:', err);
