@@ -1,6 +1,5 @@
 import { useRegistro } from '../../context/RegistroPSEContext';
-import { IconeVoltar } from '../Icones';
-import { Fragment } from 'react';
+import { IconeVoltar, IconeCheck } from '../Icones';
 import * as Constantes from '../../utils/constantes';
 
 export function Etapa5Eixos() {
@@ -33,20 +32,29 @@ export function Etapa5Eixos() {
                 Selecione o(s) eixo(s) temático(s) contemplado(s) na ação desenvolvida:
             </p>
             <div className='app__tela-com-lista__gap'>
-                <div className='app__list'>
+                <div className='app__eixos'>
                     {Constantes.EIXOS_TEMATICOS.map((eixo) => {
                         const marcado = idsEixosSelecionados.includes(eixo.id);
                         const oQueColeta = Constantes.COLETA_POR_EIXO[eixo.id];
                         const coletaLigada = !idsEixosSemColeta.includes(eixo.id);
+                        const exemplo = Constantes.EXEMPLOS_EIXOS[eixo.id];
                         return (
-                            <Fragment key={eixo.id}>
-                                <label>
+                            <div
+                                key={eixo.id}
+                                className={`app__eixo-card${marcado ? ' app__eixo-card--marcado' : ''}`}
+                            >
+                                <label className='app__eixo-card__principal'>
                                     <input
                                         type="checkbox"
+                                        className='app__eixo-card__input'
                                         checked={marcado}
                                         onChange={() => toggleEixo(eixo.id)}
                                     />
-                                    {eixo.label}
+                                    <span className='app__eixo-card__marca' aria-hidden="true">
+                                        {marcado && <IconeCheck bold />}
+                                    </span>
+                                    <span className='app__eixo-card__nome'>{eixo.label}</span>
+                                    {exemplo && <span className='app__eixo-card__exemplo'>Ex.: {exemplo}</span>}
                                 </label>
                                 {marcado && oQueColeta && (
                                     <button
@@ -59,13 +67,13 @@ export function Etapa5Eixos() {
                                         <span className="app__eixo-coleta__texto">
                                             <span className="app__eixo-coleta__titulo">Coletar dados de cada aluno</span>
                                             <span className="app__eixo-coleta__detalhe">
-                                                {coletaLigada ? oQueColeta : 'Desligado: atividade sem coleta individual'}
+                                                {coletaLigada ? oQueColeta : 'sem coleta individual'}
                                             </span>
                                         </span>
                                         <span className="app__eixo-coleta__chave" aria-hidden="true" />
                                     </button>
                                 )}
-                            </Fragment>
+                            </div>
                         );
                     })}
                 </div>
