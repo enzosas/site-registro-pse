@@ -12,7 +12,7 @@ export const EIXOS_ID = {
 	SAUDE_AUDITIVA: 11,
 	SAUDE_OCULAR: 12,
 	PREVENCAO_COVID: 13,
-	HIGIENE_PESSOAL: 14,
+	SAUDE_MENTAL: 14,
 	TEMATICA_LOCAL: 15,
 };
 
@@ -40,7 +40,7 @@ export const EXEMPLOS_EIXOS = Object.freeze({
 	[EIXOS_ID.SAUDE_AUDITIVA]: 'triagem auditiva, cuidado com fones',
 	[EIXOS_ID.SAUDE_OCULAR]: 'teste de visão com a tabela de letras',
 	[EIXOS_ID.PREVENCAO_COVID]: 'lavagem das mãos, etiqueta respiratória',
-	[EIXOS_ID.HIGIENE_PESSOAL]: 'lavagem das mãos, banho, piolho',
+	[EIXOS_ID.SAUDE_MENTAL]: 'roda de conversa sobre emoções, ansiedade e convivência',
 	[EIXOS_ID.TEMATICA_LOCAL]: 'tema definido pela escola ou UBS',
 });
 
@@ -58,7 +58,7 @@ export const EIXOS_TEMATICOS = [
 	{ id: EIXOS_ID.SAUDE_AUDITIVA, label: "11. Saúde auditiva" },
 	{ id: EIXOS_ID.SAUDE_OCULAR, label: "12. Saúde ocular" },
 	{ id: EIXOS_ID.PREVENCAO_COVID, label: "13. Prevenção à covid-19" },
-	{ id: EIXOS_ID.HIGIENE_PESSOAL, label: "14. Cuidados com higiene pessoal" },
+	{ id: EIXOS_ID.SAUDE_MENTAL, label: "14. Saúde mental" },
 	{ id: EIXOS_ID.TEMATICA_LOCAL, label: "15. Temática Local" }
 ];
 
