@@ -9,7 +9,8 @@
     background: transparent;
     user-select: none;
     cursor: pointer;
-    transition: transform 0.1s ease, filter 0.2s ease;
+    /* opacity: o botão apaga e acende suavemente ao ser bloqueado ou liberado */
+    transition: transform 0.1s ease, filter 0.2s ease, opacity 0.25s ease;
 }
 
 .app__buttonMain:disabled,

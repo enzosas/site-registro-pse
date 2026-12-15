@@ -14,6 +14,8 @@ const DialogoContext = createContext(null);
 
 const ICONES = { pergunta: IconeRelogio, relogio: IconeRelogio, alerta: IconeAlerta };
 const TEMPO_AVISO_MS = 3500;
+// Tempo da animação de saída da janela e da mensagem rápida
+const TEMPO_SAIDA_MS = 220;
 
 export function DialogoProvider({ children }) {
     const [dialogo, setDialogo] = useState(null);
@@ -22,11 +24,17 @@ export function DialogoProvider({ children }) {
     const focoAnteriorRef = useRef(null);
     const caixaRef = useRef(null);
     const temporizadorAvisoRef = useRef(null);
+    const temporizadorFecharRef = useRef(null);
 
+    // A resposta sai na hora; a janela continua na tela só durante a animação de saída
     const fechar = useCallback((resposta) => {
         const resolver = resolverRef.current;
         resolverRef.current = null;
-        setDialogo(null);
+        setDialogo((atual) => (atual ? { ...atual, fechando: true } : atual));
+        clearTimeout(temporizadorFecharRef.current);
+        temporizadorFecharRef.current = setTimeout(() => {
+            setDialogo((atual) => (atual?.fechando ? null : atual));
+        }, TEMPO_SAIDA_MS);
         resolver?.(resposta);
         focoAnteriorRef.current?.focus?.({ preventScroll: true });
     }, []);
@@ -34,6 +42,7 @@ export function DialogoProvider({ children }) {
     const confirmar = useCallback((opcoes) => {
         // uma janela por vez: se já houver outra aberta, ela é fechada sem resposta
         resolverRef.current?.(null);
+        clearTimeout(temporizadorFecharRef.current);
         focoAnteriorRef.current = document.activeElement;
         return new Promise((resolver) => {
             resolverRef.current = resolver;
@@ -49,18 +58,31 @@ export function DialogoProvider({ children }) {
         });
     }, []);
 
-    const avisar = useCallback((texto) => {
+    // Esconde a mensagem rápida: primeiro desliza para baixo, depois sai da tela
+    const esconderAviso = useCallback(() => {
         clearTimeout(temporizadorAvisoRef.current);
-        setAviso({ texto, id: Date.now() });
-        temporizadorAvisoRef.current = setTimeout(() => setAviso(null), TEMPO_AVISO_MS);
+        setAviso((atual) => (atual ? { ...atual, saindo: true } : atual));
+        temporizadorAvisoRef.current = setTimeout(() => setAviso(null), TEMPO_SAIDA_MS);
     }, []);
 
-    useEffect(() => () => clearTimeout(temporizadorAvisoRef.current), []);
+    const avisar = useCallback((texto) => {
+        clearTimeout(temporizadorAvisoRef.current);
+        setAviso({ texto, id: Date.now(), saindo: false });
+        temporizadorAvisoRef.current = setTimeout(esconderAviso, TEMPO_AVISO_MS);
+    }, [esconderAviso]);
+
+    useEffect(
+        () => () => {
+            clearTimeout(temporizadorAvisoRef.current);
+            clearTimeout(temporizadorFecharRef.current);
+        },
+        []
+    );
 
     // Com a janela aberta: foco no primeiro botão, Esc fecha, Tab circula dentro dela
     // e o botão voltar do celular fecha a janela
     useEffect(() => {
-        if (!dialogo) return undefined;
+        if (!dialogo || dialogo.fechando) return undefined;
         const caixa = caixaRef.current;
         caixa?.querySelector('button')?.focus({ preventScroll: true });
 
@@ -100,14 +122,14 @@ export function DialogoProvider({ children }) {
 
             {dialogo && (
                 <div
-                    className="dialogo__fundo"
+                    className={`dialogo__fundo${dialogo.fechando ? ' dialogo__fundo--saindo' : ''}`}
                     onMouseDown={(e) => {
                         if (e.target === e.currentTarget) fechar(null);
                     }}
                 >
                     <div
                         ref={caixaRef}
-                        className={`dialogo${dialogo.perigo ? ' dialogo--perigo' : ''}`}
+                        className={`dialogo${dialogo.perigo ? ' dialogo--perigo' : ''}${dialogo.fechando ? ' dialogo--saindo' : ''}`}
                         role={dialogo.perigo ? 'alertdialog' : 'dialog'}
                         aria-modal="true"
                         aria-labelledby="dialogo-titulo"
@@ -139,8 +161,8 @@ export function DialogoProvider({ children }) {
                     <button
                         type="button"
                         key={aviso.id}
-                        className="aviso-rapido"
-                        onClick={() => setAviso(null)}
+                        className={`aviso-rapido${aviso.saindo ? ' aviso-rapido--saindo' : ''}`}
+                        onClick={esconderAviso}
                         title="Fechar"
                     >
                         <span className="aviso-rapido__icone" aria-hidden="true"><IconeCheck bold /></span>

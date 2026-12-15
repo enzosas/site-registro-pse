@@ -18,6 +18,9 @@ function lerTemaDoSistema() {
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
 }
 
+// Tempo em que a troca de tema anima as cores (um só para o app inteiro)
+let temporizadorTransicao = null;
+
 export function TemaProvider({ children }) {
     // preferencia: o que a pessoa escolheu (null = ainda segue o tema do aparelho)
     const [preferencia, setPreferencia] = useState(lerPreferenciaSalva);
@@ -44,6 +47,11 @@ export function TemaProvider({ children }) {
 
     const alternarTema = useCallback(() => {
         const novo = tema === 'escuro' ? 'claro' : 'escuro';
+        // As cores mudam suavemente só durante a troca (ao abrir o app, nada anima)
+        const raiz = document.documentElement;
+        raiz.classList.add('tema-em-transicao');
+        clearTimeout(temporizadorTransicao);
+        temporizadorTransicao = setTimeout(() => raiz.classList.remove('tema-em-transicao'), 450);
         setPreferencia(novo);
         try {
             localStorage.setItem(CHAVE_STORAGE, novo);

@@ -1,0 +1,370 @@
+/* Animações e transições do app.
+   Regras gerais: só movimento (transform) e transparência (opacity), de 0,15 a 0,35 s,
+   sem atrasar o toque seguinte. Quem pede "reduzir movimento" no sistema não vê animações
+   (regra no fim do arquivo). */
+
+:root {
+    --anim-curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- avisos (cartões, avisos de campo, bloco da chave de coleta) ---------- */
+
+.aviso-cartao {
+    animation: anim-desce 0.3s var(--anim-curva);
+}
+
+/* erro ao salvar: um único tremor depois de aparecer */
+.aviso-cartao--tremer {
+    animation: anim-desce 0.3s var(--anim-curva), anim-tremer 0.4s ease 0.3s;
+}
+
+.app__aviso-campo {
+    animation: anim-aparece 0.25s var(--anim-curva);
+}
+
+/* Itens que aparecem na tela já aberta (chave de coleta, novo responsável):
+   transição com @starting-style, que só roda quando o item é criado. Diferente de
+   uma animação, ela não se repete quando a classe de troca de tela sai do card. */
+.app__eixo-coleta,
+.app__tela-profissionais__row {
+    transition: opacity 0.25s var(--anim-curva), transform 0.25s var(--anim-curva);
+}
+
+@starting-style {
+    .app__eixo-coleta,
+    .app__tela-profissionais__row {
+        opacity: 0;
+        transform: translateY(-0.25rem);
+    }
+}
+
+/* ---------- cards de eixo: fundo, pulo do círculo e visto desenhado ---------- */
+
+.app__eixo-card {
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.app__eixo-card__marca {
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+/* O visto "pula" e é desenhado quando aparece (só ao marcar, não ao abrir a tela) */
+.app__eixo-card__marca svg {
+    transition: transform 0.3s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+
+.app__eixo-card__marca svg path,
+.app__progress-step svg path {
+    stroke-dasharray: 16;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.25s var(--anim-curva) 0.05s;
+}
+
+@starting-style {
+    .app__eixo-card__marca svg {
+        transform: scale(0.4);
+    }
+
+    .app__eixo-card__marca svg path,
+    .app__progress-step svg path {
+        stroke-dashoffset: 16;
+    }
+}
+
+/* ---------- barra de progresso: bolinha preenche e a linha se estende ---------- */
+
+.app__progress-step {
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.app__progress-line,
+.app__progress-line.completed {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--cor-botao3);
+}
+
+.app__progress-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--cor-step);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--anim-curva);
+}
+
+.app__progress-line.completed::after {
+    transform: scaleX(1);
+}
+
+/* ---------- contadores: o número troca deslizando ---------- */
+
+.numero-animado {
+    display: inline-flex;
+    overflow: hidden;
+    vertical-align: bottom;
+}
+
+.numero-animado > span {
+    display: inline-block;
+}
+
+.numero-animado--sobe > span {
+    animation: anim-numero-sobe 0.25s var(--anim-curva);
+}
+
+.numero-animado--desce > span {
+    animation: anim-numero-desce 0.25s var(--anim-curva);
+}
+
+/* ---------- listas: itens entram em cascata ---------- */
+
+.admin__registro-card,
+.admin__usuario__tabela__line {
+    animation: anim-sobe 0.3s var(--anim-curva) backwards;
+    animation-delay: calc(min(var(--i, 0), 10) * 40ms);
+}
+
+/* As animações que deslizam para a direita (próximo aluno, item removido) passam
+   um pouco da borda do card; sem isto, aparece uma barra de rolagem lateral
+   enquanto animam. Nada no card usa rolagem lateral. */
+.app__card {
+    overflow-x: clip;
+}
+
+/* ---------- itens que entram e saem de listas editáveis ---------- */
+
+.anim-saindo {
+    overflow: hidden;
+    animation: anim-encolhe 0.28s var(--anim-curva) forwards;
+}
+
+/* dentro do cartão branco os itens ficam separados por 1rem: o espaço some junto */
+.app__card > .anim-saindo,
+.app__card > form > .anim-saindo {
+    --anim-espaco: 1rem;
+}
+
+.app__input-group > .anim-saindo {
+    --anim-espaco: 0.5rem;
+}
+
+/* ---------- filtros que abrem e fecham ---------- */
+
+.admin__filtros-expansivel {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-bottom: -1rem; /* fechado, não deixa o espaço entre os itens do cartão */
+    opacity: 0;
+    transition:
+        grid-template-rows 0.28s var(--anim-curva),
+        margin-bottom 0.28s var(--anim-curva),
+        opacity 0.2s ease;
+}
+
+.admin__filtros-expansivel--aberto {
+    grid-template-rows: 1fr;
+    margin-bottom: 0;
+    opacity: 1;
+}
+
+/* folga para o contorno de foco dos campos não ser cortado */
+.admin__filtros-expansivel > div {
+    overflow: hidden;
+    min-height: 0;
+    padding: 0.25rem;
+    margin: -0.25rem;
+}
+
+/* ---------- trocas de tela ---------- */
+
+/* telas principais (início, ajuda, login, administração...) */
+.app__column--anim-entra > * {
+    animation: anim-sobe 0.25s var(--anim-curva);
+}
+
+/* telas dentro da administração (a seta de voltar fica parada) */
+.app__card.app__card--anim-entra > *:not(.app__botao-voltar) {
+    animation: anim-sobe 0.25s var(--anim-curva);
+}
+
+/* etapas do registro: avançar entra pela direita, voltar pela esquerda */
+.app__card.app__card--anim-frente,
+.app__card.app__card--anim-tras {
+    overflow-x: hidden;
+}
+
+.app__card.app__card--anim-frente > *,
+.app__card.app__card--anim-frente > form > * {
+    animation: anim-entra-direita 0.28s var(--anim-curva);
+}
+
+.app__card.app__card--anim-tras > *,
+.app__card.app__card--anim-tras > form > * {
+    animation: anim-entra-esquerda 0.28s var(--anim-curva);
+}
+
+/* coleta: só o aluno troca; título, seta e contador ficam parados.
+   Dois nomes de animação iguais para reiniciar a cada aluno. */
+.app__coleta-aluno {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.app__coleta-aluno--frente-0 { animation: anim-entra-direita 0.28s var(--anim-curva); }
+.app__coleta-aluno--frente-1 { animation: anim-entra-direita-2 0.28s var(--anim-curva); }
+.app__coleta-aluno--tras-0 { animation: anim-entra-esquerda 0.28s var(--anim-curva); }
+.app__coleta-aluno--tras-1 { animation: anim-entra-esquerda-2 0.28s var(--anim-curva); }
+
+/* Ao entrar numa tela, o que já está marcado ou preenchido aparece direto,
+   sem pular nem redesenhar o visto */
+.app__card[class*='--anim-'] .app__eixo-card__marca svg,
+.app__card[class*='--anim-'] .app__eixo-card__marca svg path,
+.app__card[class*='--anim-'] .app__eixo-coleta,
+.app__card[class*='--anim-'] .app__tela-profissionais__row,
+.app__column--anim-entra .app__progress-step svg path {
+    transition: none;
+}
+
+/* ---------- lançamento no MV: indicador no botão, status e selo entrando ---------- */
+
+/* Enquanto atualiza, o botão continua aceso (só não aceita toque) */
+.app__buttonMain--carregando:disabled {
+    opacity: 1;
+}
+
+.app__buttonMain--carregando .anim-girando {
+    margin-right: 0.5em;
+}
+
+.admin__detalhes__status-container--novo {
+    animation: anim-aparece 0.25s var(--anim-curva);
+}
+
+.admin__detalhes__status-container--novo .admin__registro-card__check-badge {
+    animation: anim-selo 0.35s var(--anim-curva);
+}
+
+.admin__detalhes__status-container--novo .admin__registro-card__check-badge svg path {
+    stroke-dasharray: 16;
+    animation: anim-desenhar-visto 0.25s var(--anim-curva) 0.12s backwards;
+}
+
+@keyframes anim-selo {
+    from { opacity: 0; transform: scale(0.3); }
+    60% { transform: scale(1.15); }
+}
+
+@keyframes anim-desenhar-visto {
+    from { stroke-dashoffset: 16; }
+}
+
+/* ---------- troca de tema: cores mudam suavemente (só no momento da troca) ---------- */
+
+html.tema-em-transicao,
+html.tema-em-transicao *,
+html.tema-em-transicao *::before,
+html.tema-em-transicao *::after {
+    transition:
+        background-color 0.35s ease,
+        color 0.35s ease,
+        border-color 0.35s ease,
+        fill 0.35s ease,
+        stroke 0.35s ease !important;
+    transition-delay: 0s !important;
+}
+
+/* ---------- indicador girando ---------- */
+
+.anim-girando {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    border: 0.15em solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.15em;
+    animation: anim-girar 0.7s linear infinite;
+}
+
+/* ---------- quadros das animações ---------- */
+
+@keyframes anim-sobe {
+    from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+@keyframes anim-desce {
+    from { opacity: 0; transform: translateY(-0.5rem); }
+}
+
+@keyframes anim-aparece {
+    from { opacity: 0; transform: translateY(-0.25rem); }
+}
+
+@keyframes anim-entra-direita {
+    from { opacity: 0; transform: translateX(2.5rem); }
+}
+
+@keyframes anim-entra-direita-2 {
+    from { opacity: 0; transform: translateX(2.5rem); }
+}
+
+@keyframes anim-entra-esquerda {
+    from { opacity: 0; transform: translateX(-2.5rem); }
+}
+
+@keyframes anim-entra-esquerda-2 {
+    from { opacity: 0; transform: translateX(-2.5rem); }
+}
+
+@keyframes anim-tremer {
+    20%, 60% { transform: translateX(-0.3rem); }
+    40%, 80% { transform: translateX(0.3rem); }
+}
+
+@keyframes anim-numero-sobe {
+    from { opacity: 0; transform: translateY(70%); }
+}
+
+@keyframes anim-numero-desce {
+    from { opacity: 0; transform: translateY(-70%); }
+}
+
+@keyframes anim-encolhe {
+    to {
+        height: 0;
+        opacity: 0;
+        transform: translateX(2rem);
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: 0;
+        margin-bottom: calc(-1 * var(--anim-espaco, 0px));
+        border-width: 0;
+    }
+}
+
+@keyframes anim-girar {
+    to { transform: rotate(360deg); }
+}
+
+/* ---------- reduzir movimento ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+    }
+
+    /* o indicador de carregamento continua girando, mais devagar */
+    .anim-girando {
+        animation-duration: 1.5s !important;
+        animation-iteration-count: infinite !important;
+    }
+}

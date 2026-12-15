@@ -3,6 +3,7 @@ import { useAuth } from './context/AuthContext';
 import { useRegistro } from './context/RegistroPSEContext';
 import { TELAS, TELAS_GESTAO } from './utils/constantes';
 import { RenderizadorEtapas } from './components/etapas/RenderizadorEtapas';
+import { useAnimacaoTroca } from './hooks/useAnimacaoTroca';
 
 // Telas
 import { TelaInicial } from './telas/TelaInicial';
@@ -33,11 +34,15 @@ function App() {
         bgRef,
         iniciarOuRetomarRegistro,
         filaEnvio,
+        enviandoFila,
+        filaEnviada,
         processarFila,
         tentarEnviarNovamente,
         descartarDaFila,
     } = useRegistro();
     const [subtelaGestao, setSubtelaGestao] = useState(TELAS_GESTAO.PAINEL_INICIAL);
+    // Troca de tela: a tela nova entra com um fade curto e uma leve subida
+    const { sentido: animacaoTela } = useAnimacaoTroca(telaAtiva);
 
     const renderizarConteudo = () => {
         // Confirmando se o link já usado ainda pode ser retomado (dura uma fração de segundo)
@@ -73,6 +78,8 @@ function App() {
                             setTelaAtiva(TELAS.ADMIN);
                         }}
                         filaEnvio={filaEnvio}
+                        enviandoFila={enviandoFila}
+                        filaEnviada={filaEnviada}
                         onEnviarFila={processarFila}
                         onTentarNovamente={tentarEnviarNovamente}
                         onDescartarDaFila={descartarDaFila}
@@ -138,7 +145,7 @@ function App() {
 	return (
 		<div className='app__background' ref={bgRef}>
 			{/* Enquanto verifica se há sessão salva, não mostra a tela de "Começar" */}
-			<div className='app__column'>{restaurandoSessao ? null : renderizarConteudo()}</div>
+			<div className={`app__column${animacaoTela ? ' app__column--anim-entra' : ''}`}>{restaurandoSessao ? null : renderizarConteudo()}</div>
 		</div>
 	);
 }

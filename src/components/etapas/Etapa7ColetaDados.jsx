@@ -4,6 +4,7 @@ import { IconeVoltar } from '../Icones';
 import { OpcaoBinariaGroup } from '../OpcaoBinariaGroup';
 import * as Constantes from '../../utils/constantes';
 import { filtrarEntradaDecimal, avisoAltura, avisoPeso } from '../../utils/medidas';
+import { useAnimacaoTroca } from '../../hooks/useAnimacaoTroca';
 
 export function Etapa7ColetaDados() {
     const {
@@ -36,6 +37,13 @@ export function Etapa7ColetaDados() {
     const [avisoConfirmadoPara, setAvisoConfirmadoPara] = useState(null);
 
     const isUltimoAluno = alunoAtualIndex === alunosPresentes.length - 1;
+
+    // Troca de aluno: só os dados do aluno deslizam (título, seta e contador ficam parados).
+    // O mesmo elemento continua na tela, para o teclado do celular não fechar.
+    const { sentido: sentidoAluno, rodada: rodadaAluno } = useAnimacaoTroca(alunoAtualIndex, alunoAtualIndex);
+    const classeAluno = sentidoAluno
+        ? `app__coleta-aluno app__coleta-aluno--${sentidoAluno}-${rodadaAluno % 2}`
+        : 'app__coleta-aluno';
     const pendentes = obterAlunosPendentes();
     const dadosAtuais = (alunoAtual && dadosAlunos[alunoAtual.id]) || {};
     const faltaOpcao =
@@ -119,70 +127,72 @@ export function Etapa7ColetaDados() {
             <p className='app__contador'>
                 {alunoAtualIndex + 1}/{alunosPresentes.length}
             </p>
-            <p className='app__nomeAluno'>{alunoAtual?.nome || ''}</p>
-            {alunoAtual && temAntropometria && (
-                <>
-                    <div className='app__input-group'>
-                        <label>Altura (cm)</label>
-                        <input
-                            {...propsCampoDecimal}
-                            ref={alturaInputRef}
-                            enterKeyHint="next"
-                            placeholder="Digite aqui a altura"
-                            value={dadosAtuais.altura || ''}
-                            onChange={(e) => alterarMedida('altura', e.target.value)}
-                            onFocus={() => esconderAviso('altura')}
-                            onBlur={() => mostrarAviso('altura')}
-                            onKeyDown={aoTeclarNaAltura}
+            <div className={classeAluno}>
+                <p className='app__nomeAluno'>{alunoAtual?.nome || ''}</p>
+                {alunoAtual && temAntropometria && (
+                    <>
+                        <div className='app__input-group'>
+                            <label>Altura (cm)</label>
+                            <input
+                                {...propsCampoDecimal}
+                                ref={alturaInputRef}
+                                enterKeyHint="next"
+                                placeholder="Digite aqui a altura"
+                                value={dadosAtuais.altura || ''}
+                                onChange={(e) => alterarMedida('altura', e.target.value)}
+                                onFocus={() => esconderAviso('altura')}
+                                onBlur={() => mostrarAviso('altura')}
+                                onKeyDown={aoTeclarNaAltura}
+                            />
+                            {mensagemAltura && avisosVisiveis.altura && (
+                                <p className='app__aviso-campo'>{mensagemAltura}</p>
+                            )}
+                        </div>
+                        <div className='app__input-group'>
+                            <label>Peso (kg)</label>
+                            <input
+                                {...propsCampoDecimal}
+                                ref={pesoInputRef}
+                                enterKeyHint={faltaOpcao ? 'done' : 'next'}
+                                placeholder="Digite aqui o peso"
+                                value={dadosAtuais.peso || ''}
+                                onChange={(e) => alterarMedida('peso', e.target.value)}
+                                onFocus={() => esconderAviso('peso')}
+                                onBlur={() => mostrarAviso('peso')}
+                                onKeyDown={aoTeclarNoPeso}
+                            />
+                            {mensagemPeso && avisosVisiveis.peso && (
+                                <p className='app__aviso-campo'>{mensagemPeso}</p>
+                            )}
+                        </div>
+                    </>
+                )}
+                <div ref={opcoesRef} style={{ display: 'contents' }}>
+                    {temVacinacao && alunoAtual && (
+                        <OpcaoBinariaGroup
+                            label="Situação do esquema vacinal:"
+                            opcoes={Constantes.OPCOES_VACINACAO}
+                            valorAtual={dadosAtuais.vacinado}
+                            onChange={(novoValor) => handleAtualizarDadosAluno('vacinado', novoValor)}
                         />
-                        {mensagemAltura && avisosVisiveis.altura && (
-                            <p className='app__aviso-campo'>{mensagemAltura}</p>
-                        )}
-                    </div>
-                    <div className='app__input-group'>
-                        <label>Peso (kg)</label>
-                        <input
-                            {...propsCampoDecimal}
-                            ref={pesoInputRef}
-                            enterKeyHint={faltaOpcao ? 'done' : 'next'}
-                            placeholder="Digite aqui o peso"
-                            value={dadosAtuais.peso || ''}
-                            onChange={(e) => alterarMedida('peso', e.target.value)}
-                            onFocus={() => esconderAviso('peso')}
-                            onBlur={() => mostrarAviso('peso')}
-                            onKeyDown={aoTeclarNoPeso}
+                    )}
+                    {temSaudeOcular && alunoAtual && (
+                        <OpcaoBinariaGroup
+                            label="Avaliação da saúde ocular:"
+                            opcoes={Constantes.OPCOES_SAUDE_OCULAR}
+                            valorAtual={dadosAtuais.saudeOcular}
+                            onChange={(novoValor) => handleAtualizarDadosAluno('saudeOcular', novoValor)}
                         />
-                        {mensagemPeso && avisosVisiveis.peso && (
-                            <p className='app__aviso-campo'>{mensagemPeso}</p>
-                        )}
-                    </div>
-                </>
-            )}
-            <div ref={opcoesRef} style={{ display: 'contents' }}>
-                {temVacinacao && alunoAtual && (
-                    <OpcaoBinariaGroup
-                        label="Situação do esquema vacinal:"
-                        opcoes={Constantes.OPCOES_VACINACAO}
-                        valorAtual={dadosAtuais.vacinado}
-                        onChange={(novoValor) => handleAtualizarDadosAluno('vacinado', novoValor)}
-                    />
-                )}
-                {temSaudeOcular && alunoAtual && (
-                    <OpcaoBinariaGroup
-                        label="Avaliação da saúde ocular:"
-                        opcoes={Constantes.OPCOES_SAUDE_OCULAR}
-                        valorAtual={dadosAtuais.saudeOcular}
-                        onChange={(novoValor) => handleAtualizarDadosAluno('saudeOcular', novoValor)}
-                    />
-                )}
-                {temSaudeAuditiva && alunoAtual && (
-                    <OpcaoBinariaGroup
-                        label="Avaliação da saúde auditiva:"
-                        opcoes={Constantes.OPCOES_SAUDE_AUDITIVA}
-                        valorAtual={dadosAtuais.saudeAuditiva}
-                        onChange={(novoValor) => handleAtualizarDadosAluno('saudeAuditiva', novoValor)}
-                    />
-                )}
+                    )}
+                    {temSaudeAuditiva && alunoAtual && (
+                        <OpcaoBinariaGroup
+                            label="Avaliação da saúde auditiva:"
+                            opcoes={Constantes.OPCOES_SAUDE_AUDITIVA}
+                            valorAtual={dadosAtuais.saudeAuditiva}
+                            onChange={(novoValor) => handleAtualizarDadosAluno('saudeAuditiva', novoValor)}
+                        />
+                    )}
+                </div>
             </div>
             <div className='app__footer'>
                 {mostrarAlunosPendentes && pendentes.length > 0 && (

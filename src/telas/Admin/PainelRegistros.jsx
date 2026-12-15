@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useDados } from '../../context/DadosContext';
 import { carregarRegistrosAtividadeDB } from '../../services/supabaseService';
 import { AvisoErro } from '../../components/AvisoErro';
+import { NumeroAnimado } from '../../components/NumeroAnimado';
 import { erroLocal } from '../../utils/mensagensErro';
 import { exportarRegistrosParaPlanilha } from '../../utils/exportarPlanilha';
 import {
@@ -266,153 +267,160 @@ export function PainelRegistros({ onSelecionarRegistro }) {
                 type="button"
                 className="app__buttonSecondary"
                 onClick={() => setMostrarFiltros((prev) => !prev)}
+                aria-expanded={mostrarFiltros}
             >
                 <p>{mostrarFiltros ? 'Ocultar Filtros' : 'Mostrar Filtros'}</p>
             </button>
 
-            {mostrarFiltros && (
-                <div className="admin__filtros-container">
-                    <div className="admin__filtros-linha">
-                        <div className="app__combobox-group">
-                            <label>Eixo Temático</label>
-                            <select
-                                className="app__select"
-                                value={filtroEixo}
-                                onChange={(e) => setFiltroEixo(e.target.value)}
-                            >
-                                <option value="">Sem filtro</option>
-                                {EIXOS_TEMATICOS.map((eixo) => (
-                                    <option key={eixo.id} value={eixo.label}>
-                                        {compactarEixo(eixo.label)}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
-
-                    {(isAdmin || isUbs) && (
+            {/* Sempre na tela, para abrir e fechar deslizando; fechado, fica inerte */}
+            <div
+                className={`admin__filtros-expansivel${mostrarFiltros ? ' admin__filtros-expansivel--aberto' : ''}`}
+                inert={!mostrarFiltros}
+            >
+                <div>
+                    <div className="admin__filtros-container">
                         <div className="admin__filtros-linha">
                             <div className="app__combobox-group">
-                                <label>Escola</label>
+                                <label>Eixo Temático</label>
                                 <select
                                     className="app__select"
-                                    value={filtroEscola}
-                                    onChange={(e) => setFiltroEscola(e.target.value)}
+                                    value={filtroEixo}
+                                    onChange={(e) => setFiltroEixo(e.target.value)}
                                 >
                                     <option value="">Sem filtro</option>
-                                    {(isUbs ? escolasPermitidasUbs : listaEscolas).map((escola) => (
-                                        <option key={escola.id} value={escola.id}>
-                                            {escola.nome}
+                                    {EIXOS_TEMATICOS.map((eixo) => (
+                                        <option key={eixo.id} value={eixo.label}>
+                                            {compactarEixo(eixo.label)}
                                         </option>
                                     ))}
                                 </select>
                             </div>
-                            {isAdmin && (
+                        </div>
+
+                        {(isAdmin || isUbs) && (
+                            <div className="admin__filtros-linha">
                                 <div className="app__combobox-group">
-                                    <label>UBS</label>
+                                    <label>Escola</label>
                                     <select
                                         className="app__select"
-                                        value={filtroUbs}
-                                        onChange={(e) => setFiltroUbs(e.target.value)}
+                                        value={filtroEscola}
+                                        onChange={(e) => setFiltroEscola(e.target.value)}
                                     >
                                         <option value="">Sem filtro</option>
-                                        {listaUbs.map((ubs) => (
-                                            <option key={ubs.id} value={ubs.id}>
-                                                {ubs.nome}
+                                        {(isUbs ? escolasPermitidasUbs : listaEscolas).map((escola) => (
+                                            <option key={escola.id} value={escola.id}>
+                                                {escola.nome}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                {isAdmin && (
+                                    <div className="app__combobox-group">
+                                        <label>UBS</label>
+                                        <select
+                                            className="app__select"
+                                            value={filtroUbs}
+                                            onChange={(e) => setFiltroUbs(e.target.value)}
+                                        >
+                                            <option value="">Sem filtro</option>
+                                            {listaUbs.map((ubs) => (
+                                                <option key={ubs.id} value={ubs.id}>
+                                                    {ubs.nome}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="admin__filtros-linha">
+                            {!isComum && (
+                                <div className="app__combobox-group">
+                                    <label>Registrado por</label>
+                                    <select
+                                        className="app__select"
+                                        value={filtroRegistrador}
+                                        onChange={(e) => setFiltroRegistrador(e.target.value)}
+                                    >
+                                        <option value="">Sem filtro</option>
+                                        {registradores.map((nome) => (
+                                            <option key={nome} value={nome}>
+                                                {nome}
                                             </option>
                                         ))}
                                     </select>
                                 </div>
                             )}
-                        </div>
-                    )}
-
-                    <div className="admin__filtros-linha">
-                        {!isComum && (
                             <div className="app__combobox-group">
-                                <label>Registrado por</label>
+                                <label>Lançado por</label>
                                 <select
                                     className="app__select"
-                                    value={filtroRegistrador}
-                                    onChange={(e) => setFiltroRegistrador(e.target.value)}
+                                    value={filtroLancadoPor}
+                                    onChange={(e) => setFiltroLancadoPor(e.target.value)}
                                 >
                                     <option value="">Sem filtro</option>
-                                    {registradores.map((nome) => (
+                                    {lancadores.map((nome) => (
                                         <option key={nome} value={nome}>
                                             {nome}
                                         </option>
                                     ))}
                                 </select>
                             </div>
-                        )}
-                        <div className="app__combobox-group">
-                            <label>Lançado por</label>
-                            <select
-                                className="app__select"
-                                value={filtroLancadoPor}
-                                onChange={(e) => setFiltroLancadoPor(e.target.value)}
+                        </div>
+
+                        {/* Linha 4: Situacao no MV */}
+                        <div className="admin__filtros-linha">
+                            <div className="app__combobox-group">
+                                <label>Situação no MV</label>
+                                <select
+                                    className="app__select"
+                                    value={filtroStatusMv}
+                                    onChange={(e) => setFiltroStatusMv(e.target.value)}
+                                >
+                                    <option value="">Ambos (Todos)</option>
+                                    <option value="lancado">Lançados no MV</option>
+                                    <option value="nao_lancado">Não lançados no MV</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        {/* Linha 5: De e Ate */}
+                        <div className="admin__filtros-linha">
+                            <div className="app__combobox-group">
+                                <label>De</label>
+                                <input
+                                    type="date"
+                                    className="app__select app__select--date"
+                                    value={dataInicio}
+                                    onChange={(e) => setDataInicio(e.target.value)}
+                                />
+                            </div>
+                            <div className="app__combobox-group">
+                                <label>Até</label>
+                                <input
+                                    type="date"
+                                    className="app__select app__select--date"
+                                    value={dataFim}
+                                    onChange={(e) => setDataFim(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Linha 6: Botao Limpar Filtros */}
+                        <div className="admin__filtros-linha">
+                            <button
+                                type="button"
+                                className="app__buttonSecondary"
+                                onClick={limparFiltros}
+                                disabled={!temFiltroAtivo}
                             >
-                                <option value="">Sem filtro</option>
-                                {lancadores.map((nome) => (
-                                    <option key={nome} value={nome}>
-                                        {nome}
-                                    </option>
-                                ))}
-                            </select>
+                                <p>Limpar Filtros</p>
+                            </button>
                         </div>
-                    </div>
-
-                    {/* Linha 4: Situacao no MV */}
-                    <div className="admin__filtros-linha">
-                        <div className="app__combobox-group">
-                            <label>Situação no MV</label>
-                            <select
-                                className="app__select"
-                                value={filtroStatusMv}
-                                onChange={(e) => setFiltroStatusMv(e.target.value)}
-                            >
-                                <option value="">Ambos (Todos)</option>
-                                <option value="lancado">Lançados no MV</option>
-                                <option value="nao_lancado">Não lançados no MV</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    {/* Linha 5: De e Ate */}
-                    <div className="admin__filtros-linha">
-                        <div className="app__combobox-group">
-                            <label>De</label>
-                            <input
-                                type="date"
-                                className="app__select app__select--date"
-                                value={dataInicio}
-                                onChange={(e) => setDataInicio(e.target.value)}
-                            />
-                        </div>
-                        <div className="app__combobox-group">
-                            <label>Até</label>
-                            <input
-                                type="date"
-                                className="app__select app__select--date"
-                                value={dataFim}
-                                onChange={(e) => setDataFim(e.target.value)}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Linha 6: Botao Limpar Filtros */}
-                    <div className="admin__filtros-linha">
-                        <button
-                            type="button"
-                            className="app__buttonSecondary"
-                            onClick={limparFiltros}
-                            disabled={!temFiltroAtivo}
-                        >
-                            <p>Limpar Filtros</p>
-                        </button>
                     </div>
                 </div>
-            )}
+            </div>
 
             <div className="app__search-bar">
                 <input
@@ -427,7 +435,8 @@ export function PainelRegistros({ onSelecionarRegistro }) {
             {!carregando && !erro && (
                 <div className="admin__registros__resumo">
                     <span className="admin__registros__contagem">
-                        {registrosFiltrados.length} {registrosFiltrados.length === 1 ? 'registro' : 'registros'}
+                        <NumeroAnimado valor={registrosFiltrados.length} />{' '}
+                        {registrosFiltrados.length === 1 ? 'registro' : 'registros'}
                     </span>
                     {podeExportar && (
                         <button
@@ -459,7 +468,7 @@ export function PainelRegistros({ onSelecionarRegistro }) {
 
             <div className="admin__registros__grid">
                 {!carregando &&
-                    registrosFiltrados.map((r) => {
+                    registrosFiltrados.map((r, indice) => {
                         const totalAlunos = Array.isArray(r.alunos_dados) ? r.alunos_dados.length : 0;
                         const isLancado = Boolean(r.exportado_outro_sistema);
                         return (
@@ -467,6 +476,7 @@ export function PainelRegistros({ onSelecionarRegistro }) {
                                 key={r.id}
                                 type="button"
                                 className={`admin__registro-card ${isLancado ? 'admin__registro-card--lancado' : ''}`}
+                                style={{ '--i': indice }}
                                 onClick={() => onSelecionarRegistro && onSelecionarRegistro(r)}
                             >
                                 <div className="admin__registro-card__header">

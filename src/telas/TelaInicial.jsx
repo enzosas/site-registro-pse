@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
 import '../styles/telas/TelaInicial.css';
 import { TIPO_USUARIO } from '../utils/constantes.js';
 import { AvisoCartao } from '../components/AvisoCartao';
 import { useTema } from '../context/TemaContext';
 import { useAuth } from '../context/AuthContext';
+import { animarSaida } from '../hooks/useAnimacaoTroca';
 
 export function TelaInicial({
     onComecar,
@@ -13,6 +15,8 @@ export function TelaInicial({
     onAdministracao,
     onMeusRegistros,
     filaEnvio = [],
+    enviandoFila = false,
+    filaEnviada = null,
     onEnviarFila,
     onTentarNovamente,
     onDescartarDaFila,
@@ -20,6 +24,12 @@ export function TelaInicial({
     const { tema, alternarTema } = useTema();
     const { sessaoEncerradaPorInatividade } = useAuth();
     const tipo = tipoUsuario?.toLowerCase();
+
+    // Depois de alguns segundos, o cartão "enviados" encolhe e some
+    const cartaoEnviadoRef = useRef(null);
+    useEffect(() => {
+        if (filaEnviada?.saindo) animarSaida(cartaoEnviadoRef.current);
+    }, [filaEnviada?.saindo]);
 
     const podeAcessarAdmin =
         isLoggedIn &&
@@ -45,19 +55,40 @@ export function TelaInicial({
                 {pendentes.length > 0 && (
                     <AvisoCartao
                         tipo="pendente"
-                        titulo="Aguardando envio"
+                        titulo={enviandoFila ? 'Enviando' : 'Aguardando envio'}
+                        icone={enviandoFila ? <span className="anim-girando" aria-hidden="true" /> : null}
                         acoes={
-                            <button type="button" className="aviso-cartao__botao aviso-cartao__botao--principal" onClick={onEnviarFila}>
-                                Enviar agora
-                            </button>
+                            enviandoFila ? null : (
+                                <button type="button" className="aviso-cartao__botao aviso-cartao__botao--principal" onClick={onEnviarFila}>
+                                    Enviar agora
+                                </button>
+                            )
                         }
                     >
                         <p>
-                            {pendentes.length === 1
-                                ? '1 registro será enviado automaticamente assim que a conexão voltar.'
-                                : `${pendentes.length} registros serão enviados automaticamente assim que a conexão voltar.`}
+                            {enviandoFila
+                                ? pendentes.length === 1
+                                    ? 'Enviando 1 registro guardado no aparelho...'
+                                    : `Enviando ${pendentes.length} registros guardados no aparelho...`
+                                : pendentes.length === 1
+                                    ? '1 registro será enviado automaticamente assim que a conexão voltar.'
+                                    : `${pendentes.length} registros serão enviados automaticamente assim que a conexão voltar.`}
                         </p>
                     </AvisoCartao>
+                )}
+                {filaEnviada && pendentes.length === 0 && (
+                    <div ref={cartaoEnviadoRef} className="app__tela-inicial__enviado">
+                        <AvisoCartao
+                            tipo="sucesso"
+                            titulo={filaEnviada.quantidade === 1 ? 'Registro enviado' : 'Registros enviados'}
+                        >
+                            <p>
+                                {filaEnviada.quantidade === 1
+                                    ? 'O registro guardado no aparelho foi enviado.'
+                                    : `Os ${filaEnviada.quantidade} registros guardados no aparelho foram enviados.`}
+                            </p>
+                        </AvisoCartao>
+                    </div>
                 )}
                 {comErro.length > 0 && (
                     <AvisoCartao tipo="erro" titulo="Envio não concluído">
@@ -78,7 +109,14 @@ export function TelaInicial({
                                     <button type="button" className="aviso-cartao__botao aviso-cartao__botao--principal" onClick={() => onTentarNovamente(item.idCliente)}>
                                         Tentar de novo
                                     </button>
-                                    <button type="button" className="aviso-cartao__botao" onClick={() => onDescartarDaFila(item.idCliente)}>
+                                    <button
+                                        type="button"
+                                        className="aviso-cartao__botao"
+                                        onClick={(e) => {
+                                            const elementoItem = e.currentTarget.closest('.aviso-cartao__item');
+                                            onDescartarDaFila(item.idCliente, () => animarSaida(elementoItem));
+                                        }}
+                                    >
                                         Descartar
                                     </button>
                                 </div>

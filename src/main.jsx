@@ -14,6 +14,7 @@ import './styles/buttons.css';
 import './styles/outros.css';
 import './styles/markdown.css';
 import './styles/acessibilidade.css';
+import './styles/animacoes.css';
 
 createRoot(document.getElementById('root')).render(
 	<StrictMode>

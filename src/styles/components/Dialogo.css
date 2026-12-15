@@ -29,7 +29,17 @@
     background-color: var(--cor-frame);
     color: var(--cor-texto);
     box-shadow: 0 0.625rem 1.875rem -0.75rem rgba(0, 0, 0, 0.5);
-    animation: dialogo-entrar 0.18s ease;
+    animation: dialogo-entrar 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* saindo: a resposta já foi dada; a janela só desliza para fora */
+.dialogo__fundo--saindo {
+    pointer-events: none;
+    animation: dialogo-fundo-sair 0.22s ease forwards;
+}
+
+.dialogo--saindo {
+    animation: dialogo-sair 0.22s ease-in forwards;
 }
 
 .dialogo__titulo {
@@ -113,6 +123,14 @@
     .dialogo__fundo {
         align-items: center;
     }
+
+    .dialogo {
+        animation-name: dialogo-entrar-centro;
+    }
+
+    .dialogo--saindo {
+        animation-name: dialogo-sair-centro;
+    }
 }
 
 /* Mensagem rápida de sucesso (no lugar do window.alert), some sozinha */
@@ -146,7 +164,12 @@
     text-align: left;
     box-shadow: 0 0.5rem 1.5rem -0.6rem rgba(0, 0, 0, 0.5);
     cursor: pointer;
-    animation: aviso-rapido-entrar 0.2s ease;
+    animation: aviso-rapido-entrar 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.aviso-rapido--saindo {
+    pointer-events: none;
+    animation: aviso-rapido-sair 0.22s ease-in forwards;
 }
 
 :root[data-tema='escuro'] .aviso-rapido {
@@ -165,12 +188,33 @@
     from { opacity: 0; }
 }
 
+/* no celular a janela sobe da parte de baixo; no computador aparece no centro */
 @keyframes dialogo-entrar {
-    from { opacity: 0; transform: translateY(0.75rem); }
+    from { transform: translateY(110%); }
+}
+
+@keyframes dialogo-sair {
+    to { transform: translateY(110%); }
+}
+
+@keyframes dialogo-entrar-centro {
+    from { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes dialogo-sair-centro {
+    to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes dialogo-fundo-sair {
+    to { opacity: 0; }
 }
 
 @keyframes aviso-rapido-entrar {
-    from { opacity: 0; transform: translateY(0.5rem); }
+    from { opacity: 0; transform: translateY(150%); }
+}
+
+@keyframes aviso-rapido-sair {
+    to { opacity: 0; transform: translateY(150%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,5 +222,10 @@
     .dialogo,
     .aviso-rapido {
         animation: none;
+    }
+
+    .dialogo__fundo--saindo,
+    .aviso-rapido--saindo {
+        opacity: 0;
     }
 }

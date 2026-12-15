@@ -1,6 +1,7 @@
 import { useRegistro } from '../../context/RegistroPSEContext';
 import { HeaderRegistro } from '../HeaderRegistro';
 import { ETAPAS } from '../../utils/constantes';
+import { useAnimacaoTroca } from '../../hooks/useAnimacaoTroca';
 
 import { Etapa1Data } from './Etapa1Data';
 import { Etapa2Profissionais } from './Etapa2Profissionais';
@@ -19,6 +20,9 @@ export function RenderizadorEtapas() {
         cardRef,
     } = useRegistro();
 
+    // Avançar: a etapa nova entra pela direita; voltar: pela esquerda
+    const { sentido } = useAnimacaoTroca(etapaAtualId, passoVisual);
+
     const etapasMap = {
         [ETAPAS.DATA]: <Etapa1Data />,
         [ETAPAS.PROFISSIONAIS]: <Etapa2Profissionais />,
@@ -36,7 +40,7 @@ export function RenderizadorEtapas() {
                 etapaAtual={passoVisual}
                 totalEtapas={totalEtapas}
             />
-            <div className="app__card" ref={cardRef}>
+            <div className={`app__card${sentido ? ` app__card--anim-${sentido}` : ''}`} ref={cardRef}>
                 {etapasMap[etapaAtualId] || null}
             </div>
         </>

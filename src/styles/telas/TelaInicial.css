@@ -102,3 +102,21 @@ button.app__tela-inicial__ajuda {
     padding: 0.5rem;
     border-radius: 0.75rem;
 }
+
+/* Cartão "Registros enviados" (some sozinho depois de alguns segundos) */
+.app__tela-inicial__enviado {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+/* ao sumir, leva junto o espaço entre os itens da tela */
+.app__tela-inicial-content > .anim-saindo {
+    --anim-espaco: 3rem;
+}
+
+@media (max-width: 750px) {
+    .app__tela-inicial-content > .anim-saindo {
+        --anim-espaco: 1.25rem;
+    }
+}

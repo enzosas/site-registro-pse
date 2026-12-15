@@ -182,10 +182,11 @@ export function PainelUsuarios({
                 {!carregando && !erroCarregar && usuariosFiltrados.length === 0 && (
                     <p className="admin__escola_ubs__vazio">Nenhum usuário encontrado.</p>
                 )}
-                {!carregando && usuariosFiltrados.map((user) => (
+                {!carregando && usuariosFiltrados.map((user, indice) => (
                     <button
                         key={user.id}
                         className="admin__usuario__tabela__line"
+                        style={{ '--i': indice }}
                         onClick={() => onSelecionarUsuario && onSelecionarUsuario(user)}
                     >
                         <p className="admin__usuario__tabela__line__nome">{user.nome}</p>

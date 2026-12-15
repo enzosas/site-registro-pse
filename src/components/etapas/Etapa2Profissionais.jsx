@@ -1,5 +1,6 @@
 import { useRegistro } from '../../context/RegistroPSEContext';
 import { IconeVoltar } from '../Icones';
+import { removerComAnimacao } from '../../hooks/useAnimacaoTroca';
 
 export function Etapa2Profissionais() {
     const {
@@ -22,9 +23,12 @@ export function Etapa2Profissionais() {
         setProfissionaisResponsaveis((prev) => [...prev, '']);
     };
 
-    const handleRemoverProfissional = (indexRemover) => {
-        setProfissionaisResponsaveis((prev) =>
-            prev.filter((_, index) => index !== indexRemover)
+    // A linha encolhe e some; só depois sai da lista
+    const handleRemoverProfissional = (indexRemover, linha) => {
+        removerComAnimacao(linha, () =>
+            setProfissionaisResponsaveis((prev) =>
+                prev.filter((_, index) => index !== indexRemover)
+            )
         );
     };
 
@@ -52,7 +56,7 @@ export function Etapa2Profissionais() {
                         <button
                             type="button"
                             className="app__buttonSecondary app__tela-profissionais__btn-remover"
-                            onClick={() => handleRemoverProfissional(index)}
+                            onClick={(e) => handleRemoverProfissional(index, e.currentTarget.closest('.app__tela-profissionais__row'))}
                             title="Remover profissional"
                         >
                             ✕

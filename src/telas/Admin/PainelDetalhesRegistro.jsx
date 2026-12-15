@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BlobProvider } from '@react-pdf/renderer';
 import { RelatorioPDF } from '../../components/RelatorioPDF';
 import { IconeCheck } from '../../components/Icones';
@@ -22,14 +22,44 @@ export const PERMISSOES_LANCAR_MV = [
     TIPO_USUARIO.UBS,
 ];
 
+// Dados do relatório em PDF (só o que aparece no PDF)
+function montarDadosRelatorio(registro) {
+    const alunos = Array.isArray(registro.alunos_dados) ? registro.alunos_dados : [];
+    const eixos = Array.isArray(registro.eixos_tematicos) ? registro.eixos_tematicos : [];
+    const eixosSemColeta = Array.isArray(registro.eixos_sem_coleta) ? registro.eixos_sem_coleta : [];
+    return {
+        data: `${Formatadores.formatarDataIso(registro.data_atividade)} - Turno da ${registro.turno || '-'}`,
+        escola: registro.escola_nome ? Formatadores.formatarNome(registro.escola_nome) : '',
+        turma: Formatadores.formatarTurmas(registro.turmas),
+        profissionaisResponsaveis: registro.profissionais || [],
+        Registrador: registro.registrador_nome || '',
+        eixosTematicos: eixos,
+        eixosSemColeta,
+        descricao: registro.descricao || '',
+        observacoes: registro.observacoes || '',
+        alunosPresentes: alunos,
+    };
+}
+
 export function PainelDetalhesRegistro({ registro: registroInicial }) {
     const { usuarioId, nomeUsuario, tipoUsuario } = useAuth();
     const { confirmar, avisar } = useDialogo();
     const [registro, setRegistro] = useState(registroInicial);
     const [marcando, setMarcando] = useState(false);
+    // Só anima o status e o selo quando o lançamento acabou de ser feito (não ao abrir a tela)
+    const [acabouDeLancar, setAcabouDeLancar] = useState(false);
     // muda a cada "Tentar de novo" para gerar o PDF outra vez
     const [tentativaPdf, setTentativaPdf] = useState(0);
     const [erro, setErro] = useState(null);
+
+    // O documento do PDF só é recriado quando o conteúdo muda. Sem isso, qualquer
+    // redesenho da tela (animação, aviso, lançamento no MV) gerava o PDF de novo e o
+    // botão piscava "Gerando PDF..."
+    const chaveRelatorio = registro ? JSON.stringify(montarDadosRelatorio(registro)) : '';
+    const documentoPdf = useMemo(
+        () => (chaveRelatorio ? <RelatorioPDF dados={JSON.parse(chaveRelatorio)} /> : null),
+        [chaveRelatorio]
+    );
 
     if (!registro) {
         return null;
@@ -44,18 +74,6 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
     const eixos = Array.isArray(registro.eixos_tematicos) ? registro.eixos_tematicos : [];
     const eixosSemColeta = Array.isArray(registro.eixos_sem_coleta) ? registro.eixos_sem_coleta : [];
 
-    const dadosRelatorio = {
-        data: `${Formatadores.formatarDataIso(registro.data_atividade)} - Turno da ${registro.turno || '-'}`,
-        escola: registro.escola_nome ? Formatadores.formatarNome(registro.escola_nome) : '',
-        turma: Formatadores.formatarTurmas(registro.turmas),
-        profissionaisResponsaveis: registro.profissionais || [],
-        Registrador: registro.registrador_nome || '',
-        eixosTematicos: eixos,
-        eixosSemColeta,
-        descricao: registro.descricao || '',
-        observacoes: registro.observacoes || '',
-        alunosPresentes: alunos,
-    };
 
     const nomeArquivo = `relatorio-pse-${registro.escola_nome || 'registro'}-${registro.data_atividade || 'data'}.pdf`
         .toLowerCase()
@@ -86,6 +104,7 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
             return;
         }
 
+        setAcabouDeLancar(true);
         setRegistro({
             ...resultado.data,
             exportador_nome: nomeUsuario,
@@ -175,7 +194,7 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
             <div className="app__resumo">
                 <p className="app__resumo__subtitle">Lançamento no Sistema MV</p>
                 {jaExportado ? (
-                    <div className="admin__detalhes__status-container">
+                    <div className={`admin__detalhes__status-container${acabouDeLancar ? ' admin__detalhes__status-container--novo' : ''}`}>
                         <p>
                             Status: <strong>Lançado</strong>
                             {registro.exportado_em && ` em ${formatarDataHoraLancamento(registro.exportado_em)}`}
@@ -195,7 +214,7 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
                 <AvisoErro explicacao={erro} emFundoBranco />
 
                 {podeGerarPdf && (
-                    <BlobProvider key={tentativaPdf} document={<RelatorioPDF dados={dadosRelatorio} />}>
+                    <BlobProvider key={tentativaPdf} document={documentoPdf}>
                         {({ url, loading, error }) =>
                             error ? (
                                 <AvisoErro
@@ -226,11 +245,13 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
                 {podeMarcarLancado && (
                     <button
                         type="button"
-                        className="app__buttonMain"
+                        className={`app__buttonMain${marcando ? ' app__buttonMain--carregando' : ''}`}
                         onClick={handleMarcarComoLancado}
                         disabled={jaExportado || marcando}
+                        aria-busy={marcando}
                     >
                         <p>
+                            {marcando && <span className="anim-girando" aria-hidden="true" />}
                             {jaExportado
                                 ? 'Lançado no Sistema MV'
                                 : marcando

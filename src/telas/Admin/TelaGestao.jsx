@@ -5,6 +5,7 @@ import { navegarComFeedback } from '../../utils/delayTouch';
 import { useRegistro } from '../../context/RegistroPSEContext';
 import { useDados } from '../../context/DadosContext';
 import { AvisoErro } from '../../components/AvisoErro';
+import { useAnimacaoTroca } from '../../hooks/useAnimacaoTroca';
 import { PainelGestaoInicial } from './PainelGestaoInicial';
 import { PainelRegistros } from './PainelRegistros';
 import { PainelDetalhesRegistro } from './PainelDetalhesRegistro';
@@ -22,6 +23,8 @@ export function TelaGestao({ onVoltar, cardRef, subtelaInicial = TELAS_GESTAO.PA
     const [subtelaAtiva, setSubtelaAtivaInterna] = useState(subtelaInicial);
     const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
     const [registroSelecionado, setRegistroSelecionado] = useState(null);
+    // Troca de painel: o conteúdo novo entra com um fade curto (a seta fica parada)
+    const { sentido: animacaoSubtela } = useAnimacaoTroca(subtelaAtiva);
 
     const mudarSubtela = (novaSubtela) => {
         navegarComFeedback(() => {
@@ -171,7 +174,7 @@ export function TelaGestao({ onVoltar, cardRef, subtelaInicial = TELAS_GESTAO.PA
     };
 
     return (
-        <div className="app__card" ref={cardRef}>
+        <div className={`app__card${animacaoSubtela ? ' app__card--anim-entra' : ''}`} ref={cardRef}>
             <button type="button" className="app__botao-voltar" onClick={handleVoltar}>
                 <IconeVoltar />
             </button>

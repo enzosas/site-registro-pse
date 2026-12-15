@@ -95,6 +95,8 @@ export function useRegistroPSE() {
     const [registroNaFila, setRegistroNaFila] = useState(false); // salvo no aparelho, aguardando envio
     const [motivoFila, setMotivoFila] = useState(''); // categoria do erro temporário (rede, servidor...)
     const [filaEnvio, setFilaEnvio] = useState([]);
+    const [enviandoFila, setEnviandoFila] = useState(false); // envio da fila em andamento
+    const [filaEnviada, setFilaEnviada] = useState(null); // { quantidade, saindo } logo após enviar
 
     // Refs de interface
     const cardRef = useRef(null);
@@ -730,16 +732,25 @@ export function useRegistroPSE() {
 
     // ------------------------------------------------------------ fila de envio
     const processandoFilaRef = useRef(false);
+    const temporizadoresFilaRef = useRef([]);
+
+    useEffect(() => () => temporizadoresFilaRef.current.forEach(clearTimeout), []);
 
     const processarFila = useCallback(async () => {
         if (!usuarioId || processandoFilaRef.current) return;
         processandoFilaRef.current = true;
+        let enviados = 0;
+        // "Enviando" só aparece se o envio demorar: uma tentativa sem internet falha na hora
+        // e não deve fazer o cartão piscar a cada 30 s
+        const temPendentes = lerFila(usuarioId).some((item) => item.status !== 'erro');
+        const temporizadorEnviando = temPendentes ? setTimeout(() => setEnviandoFila(true), 250) : null;
         try {
             for (const item of lerFila(usuarioId)) {
                 if (item.status === 'erro') continue;
                 const resultado = await salvarRegistroAtividadeDB(item.payload);
                 if (resultado.sucesso) {
                     removerDaFila(usuarioId, item.idCliente);
+                    enviados += 1;
                 } else if (resultado.temporario) {
                     break; // sem internet ou servidor fora do ar: tenta de novo depois
                 } else {
@@ -752,7 +763,18 @@ export function useRegistroPSE() {
             }
         } finally {
             processandoFilaRef.current = false;
+            clearTimeout(temporizadorEnviando);
+            setEnviandoFila(false);
             setFilaEnvio(lerFila(usuarioId));
+            // Confirmação "enviados" por alguns segundos; depois o cartão encolhe e some
+            if (enviados > 0) {
+                temporizadoresFilaRef.current.forEach(clearTimeout);
+                setFilaEnviada({ quantidade: enviados, saindo: false });
+                temporizadoresFilaRef.current = [
+                    setTimeout(() => setFilaEnviada((atual) => (atual ? { ...atual, saindo: true } : atual)), 2600),
+                    setTimeout(() => setFilaEnviada(null), 2900),
+                ];
+            }
         }
     }, [usuarioId]);
 
@@ -779,7 +801,8 @@ export function useRegistroPSE() {
         processarFila();
     };
 
-    const descartarDaFila = async (idClienteItem) => {
+    // antesDeRemover: chamado depois da confirmação (a tela usa para a animação de saída)
+    const descartarDaFila = async (idClienteItem, antesDeRemover) => {
         const confirmou = await confirmar({
             titulo: 'Descartar este registro?',
             texto: 'Ele não foi enviado ao banco e será perdido.',
@@ -789,6 +812,7 @@ export function useRegistroPSE() {
             icone: 'alerta',
         });
         if (!confirmou) return;
+        if (antesDeRemover) await antesDeRemover();
         removerDaFila(usuarioId, idClienteItem);
         setFilaEnvio(lerFila(usuarioId));
     };
@@ -988,6 +1012,8 @@ export function useRegistroPSE() {
         erroCopiar,
         iniciarOuRetomarRegistro,
         filaEnvio,
+        enviandoFila,
+        filaEnviada,
         processarFila,
         tentarEnviarNovamente,
         descartarDaFila,

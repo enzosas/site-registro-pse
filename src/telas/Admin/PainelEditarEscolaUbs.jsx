@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { vincularEscolasAUbsDB } from '../../services/supabaseService';
 import { useDados } from '../../context/DadosContext';
 import { AvisoErro } from '../../components/AvisoErro';
+import { removerComAnimacao } from '../../hooks/useAnimacaoTroca';
 import { useDialogo } from '../../context/DialogoContext';
 import { erroDeValidacao } from '../../utils/mensagensErro';
 
@@ -37,9 +38,12 @@ export function PainelEditarEscolaUbs({ onSucesso }) {
         setEscolasInput((prev) => [...prev, '']);
     };
 
-    const handleRemoverEscola = (indexRemover) => {
-        setEscolasInput((prev) => prev.filter((_, index) => index !== indexRemover));
-        setMostrarValidacao(false);
+    // A linha encolhe e some; só depois sai da lista
+    const handleRemoverEscola = (indexRemover, linha) => {
+        removerComAnimacao(linha, () => {
+            setEscolasInput((prev) => prev.filter((_, index) => index !== indexRemover));
+            setMostrarValidacao(false);
+        });
     };
 
     const ehDesvinculacao = ubsTexto.trim().toLowerCase() === OPCAO_SEM_UBS.toLowerCase();
@@ -144,7 +148,7 @@ export function PainelEditarEscolaUbs({ onSucesso }) {
                             <button
                                 type="button"
                                 className="app__buttonSecondary app__tela-profissionais__btn-remover"
-                                onClick={() => handleRemoverEscola(index)}
+                                onClick={(e) => handleRemoverEscola(index, e.currentTarget.closest('.app__tela-profissionais__row'))}
                                 title="Remover campo"
                                 disabled={salvando}
                             >

@@ -64,7 +64,7 @@ export function Etapa8Conclusao() {
                 Voltar para o início
             </button>
             <div className='app__footer'>
-                <AvisoErro explicacao={erroSalvarBanco} emFundoBranco />
+                <AvisoErro explicacao={erroSalvarBanco} emFundoBranco tremer />
                 {registroSalvo && (
                     <p>Registro salvo! Você pode voltar para o início com o botão acima</p>
                 )}
