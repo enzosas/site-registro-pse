@@ -563,16 +563,8 @@ export async function salvarRegistroAtividadeDB(payload) {
     }
 }
 
-export async function carregarRegistrosAtividadeDB({
-    tipoUsuario = null,
-    escolaId = null,
-    ubsId = null,
-    usuarioId = null,
-} = {}) {
-    try {
-        let query = supabase
-            .from('registros_atividade')
-            .select(`
+// Campos de cada registro usados nas listas, no detalhe, no PDF e na planilha
+const CAMPOS_REGISTRO = `
                 id,
                 criado_em,
                 data_atividade,
@@ -593,40 +585,71 @@ export async function carregarRegistrosAtividadeDB({
                 exportado_por_usuario_id,
                 exportado_em,
                 exportado_por_nome
-            `)
-            .order('data_atividade', { ascending: false })
-            .order('id', { ascending: false });
+            `;
+const TAMANHO_PAGINA_REGISTROS = 1000;
 
-        if (tipoUsuario === TIPO_USUARIO.ESCOLA && escolaId) {
-            query = query.eq('escola_id', escolaId);
-        }
-        else if (tipoUsuario === TIPO_USUARIO.UBS && ubsId) {
+export async function carregarRegistrosAtividadeDB({
+    tipoUsuario = null,
+    escolaId = null,
+    ubsId = null,
+    usuarioId = null,
+} = {}) {
+    try {
+        // Escolas da UBS (consultadas uma vez, antes de buscar as páginas)
+        let idsEscolasUbs = [];
+        if (tipoUsuario === TIPO_USUARIO.UBS && ubsId) {
             const { data: escolasVinculadas } = await supabase
                 .from('escolas')
                 .select('id')
                 .eq('ubs_responsavel', ubsId);
+            idsEscolasUbs = (escolasVinculadas || []).map((e) => e.id);
+        }
 
-            const idsEscolas = (escolasVinculadas || []).map((e) => e.id);
+        const montarConsulta = () => {
+            let query = supabase
+                .from('registros_atividade')
+                .select(CAMPOS_REGISTRO)
+                .order('data_atividade', { ascending: false })
+                .order('id', { ascending: false });
 
-            if (idsEscolas.length > 0) {
-                query = query.or(`escola_id.in.(${idsEscolas.join(',')}),ubs_id.eq.${ubsId}`);
-            } else {
-                query = query.eq('ubs_id', ubsId);
+            if (tipoUsuario === TIPO_USUARIO.ESCOLA && escolaId) {
+                query = query.eq('escola_id', escolaId);
+            } else if (tipoUsuario === TIPO_USUARIO.UBS && ubsId) {
+                query = idsEscolasUbs.length > 0
+                    ? query.or(`escola_id.in.(${idsEscolasUbs.join(',')}),ubs_id.eq.${ubsId}`)
+                    : query.eq('ubs_id', ubsId);
+            } else if (tipoUsuario === TIPO_USUARIO.COMUM && usuarioId) {
+                query = query.eq('usuario_id', usuarioId);
             }
-        }
-        else if (tipoUsuario === TIPO_USUARIO.COMUM && usuarioId) {
-            query = query.eq('usuario_id', usuarioId);
-        }
+            return query;
+        };
 
-        const { data, error, status } = await query;
+        // O Supabase devolve no máximo 1000 linhas por consulta (ou menos, conforme a
+        // configuração do projeto): busca em páginas até vir uma página vazia. Sem isso,
+        // a lista e a planilha ficavam cortadas sem aviso.
+        const porId = new Map();
+        let inicio = 0;
+        for (;;) {
+            const { data: pagina, error, status } = await montarConsulta()
+                .range(inicio, inicio + TAMANHO_PAGINA_REGISTROS - 1);
 
-        if (error) {
-            console.error('Erro ao buscar registros de atividade:', error);
-            const explicacao = explicarErro(error, { oQue: 'Não foi possível carregar os registros.', status });
-            return { sucesso: false, erro: explicacao.texto, explicacao, data: [] };
+            if (error) {
+                console.error('Erro ao buscar registros de atividade:', error);
+                const explicacao = explicarErro(error, { oQue: 'Não foi possível carregar os registros.', status });
+                return { sucesso: false, erro: explicacao.texto, explicacao, data: [] };
+            }
+            if (!pagina || pagina.length === 0) break;
+
+            // um registro novo salvo durante a busca desloca as páginas: o Map evita repetir
+            const antes = porId.size;
+            pagina.forEach((reg) => porId.set(reg.id, reg));
+            // trava de segurança: se a página não trouxe nada novo, para em vez de repetir para sempre
+            if (porId.size === antes) break;
+            inicio += pagina.length;
         }
+        const data = [...porId.values()];
 
-        const formatados = (data || []).map((reg) => ({
+        const formatados = data.map((reg) => ({
             ...reg,
             // nome gravado no próprio registro ao marcar como lançado no MV
             exportador_nome: reg.exportado_por_nome || null,

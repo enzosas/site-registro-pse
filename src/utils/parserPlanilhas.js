@@ -31,7 +31,7 @@ function formatarDataPlanilha(valor) {
 }
 
 // le uma planilha .xlsx individual em memoria e extrai os dados
-export function extrairDadosPlanilha(arrayBuffer, nomeArquivo = '', debugPrimeiro = false) {
+export function extrairDadosPlanilha(arrayBuffer) {
     const workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
     const primeiraAbaNome = workbook.SheetNames[0];
     const aba = workbook.Sheets[primeiraAbaNome];
@@ -167,8 +167,6 @@ export async function processarZipTurmas(arquivoZip) {
         arquivosPorEscola[pastaEscola].arquivos.push({ ...item, emSubpasta: temSubpasta });
     });
 
-    let jaInspecionouPrimeiro = false;
-
     for (const [pastaEscola, grupo] of Object.entries(arquivosPorEscola)) {
         const arquivosParaProcessar = grupo.temSubpastas
             ? grupo.arquivos.filter((a) => a.emSubpasta)
@@ -177,14 +175,7 @@ export async function processarZipTurmas(arquivoZip) {
         for (const arquivoItem of arquivosParaProcessar) {
             try {
                 const arrayBuffer = await arquivoItem.entry.async('arraybuffer');
-                const debugEste = !jaInspecionouPrimeiro;
-                const { nomeEscola: escolaLida, turmas } = extrairDadosPlanilha(
-                    arrayBuffer,
-                    arquivoItem.nomeArquivo,
-                    debugEste
-                );
-
-                if (debugEste) jaInspecionouPrimeiro = true;
+                const { nomeEscola: escolaLida, turmas } = extrairDadosPlanilha(arrayBuffer);
 
                 // se a celula veio vazia usa como fallback o nome da pasta
                 const nomeFinal = escolaLida || pastaEscola.replace(/\s*-\s*turmas\s*$/i, '').trim();

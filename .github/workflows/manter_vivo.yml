@@ -1,12 +1,28 @@
 name: manter servico acordado
 
+# O Supabase gratuito pausa o projeto depois de alguns dias sem uso do banco.
+# Uma requisição sem a chave é recusada (401) antes de chegar ao banco e pode não contar
+# como uso; por isso a consulta abaixo usa a chave pública (a mesma do site) e lê uma linha.
+# Configuração: em Settings > Secrets and variables > Actions do repositório, crie o
+# segredo SUPABASE_PUBLISHABLE_KEY com a chave pública do projeto (nunca a secreta).
+
 on:
   schedule:
     - cron: '0 0 * * *'
+  workflow_dispatch: # permite rodar na mão pela aba Actions, para testar
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: enviar ping
-        run: curl -I https://czeodzjyqjucmhuklmpr.supabase.co/rest/v1/
+      - name: consultar o banco
+        env:
+          CHAVE: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$CHAVE" ]; then
+            echo "Falta o segredo SUPABASE_PUBLISHABLE_KEY (veja o comentário no início deste arquivo)."
+            exit 1
+          fi
+          curl -fsS -o /dev/null -w "status %{http_code}\n" \
+            "https://czeodzjyqjucmhuklmpr.supabase.co/rest/v1/escolas?select=id&limit=1" \
+            -H "apikey: $CHAVE"

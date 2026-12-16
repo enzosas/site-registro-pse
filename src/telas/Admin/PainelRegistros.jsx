@@ -7,7 +7,6 @@ import { carregarRegistrosAtividadeDB } from '../../services/supabaseService';
 import { AvisoErro } from '../../components/AvisoErro';
 import { NumeroAnimado } from '../../components/NumeroAnimado';
 import { erroLocal } from '../../utils/mensagensErro';
-import { exportarRegistrosParaPlanilha } from '../../utils/exportarPlanilha';
 import {
     formatarTurmas,
     formatarDataIso,
@@ -231,9 +230,25 @@ export function PainelRegistros({ onSelecionarRegistro }) {
         return listaUbs.find((ubs) => String(ubs.id) === String(ubsId))?.nome || '';
     };
 
-    const handleExportar = () => {
+    const handleExportar = async () => {
         if (registrosFiltrados.length === 0) return;
         setErroExportar(null);
+
+        // A biblioteca de planilhas só é baixada no primeiro uso (não pesa na abertura do site)
+        let exportarRegistrosParaPlanilha;
+        try {
+            ({ exportarRegistrosParaPlanilha } = await import('../../utils/exportarPlanilha'));
+        } catch (err) {
+            console.error('Erro ao carregar o gerador de planilhas:', err);
+            setErroExportar(erroLocal({
+                oQue: 'Não foi possível gerar a planilha.',
+                porque: 'O gerador de planilhas não foi baixado. Pode ser falta de internet.',
+                oQueFazer: 'Confira a conexão e toque em "Exportar planilha" de novo.',
+                codigo: 'PLANILHA-CARREGAR',
+            }));
+            return;
+        }
+
         try {
             exportarRegistrosParaPlanilha(registrosFiltrados, { nomeUbs: nomeUbsDoRegistro });
         } catch (err) {

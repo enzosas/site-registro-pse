@@ -58,8 +58,8 @@ export function PainelEscolaUbs({ onEditar, onAdicionarUbs, onRemoverUbs }) {
                 {!carregando && !erroCarregar && listaUbs.length === 0 && (
                     <p className="admin__escola_ubs__vazio">Nenhuma UBS cadastrada.</p>
                 )}
-                {!carregando && listaUbs.map((ubs) => (
-                    <div key={ubs.id} className="admin__escola_ubs__card">
+                {!carregando && listaUbs.map((ubs, indice) => (
+                    <div key={ubs.id} className="admin__escola_ubs__card" style={{ '--i': indice }}>
                         <p className="admin__escola_ubs__card-titulo">{ubs.nome}</p>
                         <div className="admin__escola_ubs__escolas-lista">
                             {ubs.escolas && ubs.escolas.length > 0 ? (
@@ -78,7 +78,10 @@ export function PainelEscolaUbs({ onEditar, onAdicionarUbs, onRemoverUbs }) {
                 ))}
                 {!carregando && (
                     escolasSemUbs.length > 0 ? (
-                        <div className="admin__escola_ubs__card admin__escola_ubs__card--sem-vinculo">
+                        <div
+                            className="admin__escola_ubs__card admin__escola_ubs__card--sem-vinculo"
+                            style={{ '--i': listaUbs.length }}
+                        >
                             <div className="admin__escola_ubs__card-header-alerta">
                                 <p className="admin__escola_ubs__card-titulo admin__escola_ubs__card-titulo--alerta">
                                     Escolas sem UBS vinculada
@@ -96,7 +99,9 @@ export function PainelEscolaUbs({ onEditar, onAdicionarUbs, onRemoverUbs }) {
                             </div>
                         </div>
                     ) : (
-                        <p> Todas as escolas estão associadas a uma UBS. </p>
+                        <p className="admin__escola_ubs__tudo-vinculado" style={{ '--i': listaUbs.length }}>
+                            Todas as escolas estão associadas a uma UBS.
+                        </p>
                     )
                 )}
             </div>

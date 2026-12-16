@@ -2,7 +2,6 @@ import { useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import ajudaAtualizarTurmasRaw from '../../content/atualizarTurmas.md?raw';
 import { useDados } from '../../context/DadosContext';
-import { processarZipTurmas } from '../../utils/parserPlanilhas';
 import { calcularDiffTurmas } from '../../utils/comparadorDiffTurmas';
 import { supabase } from '../../services/supabaseClient';
 import { AvisoErro } from '../../components/AvisoErro';
@@ -13,7 +12,7 @@ import { explicarErro, erroLocal } from '../../utils/mensagensErro';
 const erroDoBanco = (erro, oQue) => Object.assign(new Error(oQue), { explicacao: explicarErro(erro, { oQue }) });
 import { AvisoCartao } from '../../components/AvisoCartao';
 
-export function PainelAtualizarTurmas({ onSucesso, onVoltar }) {
+export function PainelAtualizarTurmas({ onSucesso }) {
     const { escolas: escolasAtuais, recarregarTodosDados } = useDados();
     const { confirmar, avisar } = useDialogo();
 
@@ -40,6 +39,24 @@ export function PainelAtualizarTurmas({ onSucesso, onVoltar }) {
         setDadosProcessados(null);
         setDiffResultado(null);
         setArquivosIgnorados([]);
+
+        // O leitor de .zip e de planilhas só é baixado quando um arquivo é escolhido
+        let processarZipTurmas;
+        try {
+            ({ processarZipTurmas } = await import('../../utils/parserPlanilhas'));
+        } catch (err) {
+            console.error('erro ao carregar o leitor de planilhas:', err);
+            setErro(
+                erroLocal({
+                    oQue: 'Não foi possível abrir o arquivo.',
+                    porque: 'O leitor de planilhas não foi baixado. Pode ser falta de internet.',
+                    oQueFazer: 'Confira a conexão e escolha o arquivo de novo.',
+                    codigo: 'ZIP-CARREGAR',
+                })
+            );
+            setProcessandoZip(false);
+            return;
+        }
 
         try {
             const resultado = await processarZipTurmas(file);

@@ -1,6 +1,4 @@
-import { useMemo, useState } from 'react';
-import { BlobProvider } from '@react-pdf/renderer';
-import { RelatorioPDF } from '../../components/RelatorioPDF';
+import { lazy, Suspense, useState } from 'react';
 import { IconeCheck } from '../../components/Icones';
 import { useAuth } from '../../context/AuthContext';
 import { TIPO_USUARIO } from '../../utils/constantes';
@@ -21,6 +19,38 @@ export const PERMISSOES_LANCAR_MV = [
     TIPO_USUARIO.ADMIN,
     TIPO_USUARIO.UBS,
 ];
+
+// O gerador de PDF só é baixado quando um registro é aberto (é a parte mais pesada do app).
+// Se o download falhar (sem internet), mostra um aviso com "Tentar de novo".
+function carregarBotaoPdf() {
+    return lazy(() =>
+        import('../../components/BotaoRelatorioPDF').catch(() => ({ default: FalhaAoCarregarPdf }))
+    );
+}
+
+function FalhaAoCarregarPdf({ onTentarCarregarDeNovo }) {
+    return (
+        <AvisoErro
+            explicacao={erroLocal({
+                oQue: 'Não foi possível preparar o relatório em PDF.',
+                porque: 'O gerador de PDF não foi baixado. Pode ser falta de internet.',
+                oQueFazer: 'Confira a conexão e toque em "Tentar de novo".',
+                codigo: 'PDF-CARREGAR',
+            })}
+            onTentarNovamente={onTentarCarregarDeNovo}
+            emFundoBranco
+        />
+    );
+}
+
+// Enquanto o gerador de PDF é baixado: o mesmo botão, ainda indisponível
+function BotaoPdfCarregando() {
+    return (
+        <a className="app__buttonMain" style={{ textDecoration: 'none' }} aria-disabled="true">
+            <p>Gerando PDF...</p>
+        </a>
+    );
+}
 
 // Dados do relatório em PDF (só o que aparece no PDF)
 function montarDadosRelatorio(registro) {
@@ -48,18 +78,9 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
     const [marcando, setMarcando] = useState(false);
     // Só anima o status e o selo quando o lançamento acabou de ser feito (não ao abrir a tela)
     const [acabouDeLancar, setAcabouDeLancar] = useState(false);
-    // muda a cada "Tentar de novo" para gerar o PDF outra vez
-    const [tentativaPdf, setTentativaPdf] = useState(0);
     const [erro, setErro] = useState(null);
-
-    // O documento do PDF só é recriado quando o conteúdo muda. Sem isso, qualquer
-    // redesenho da tela (animação, aviso, lançamento no MV) gerava o PDF de novo e o
-    // botão piscava "Gerando PDF..."
-    const chaveRelatorio = registro ? JSON.stringify(montarDadosRelatorio(registro)) : '';
-    const documentoPdf = useMemo(
-        () => (chaveRelatorio ? <RelatorioPDF dados={JSON.parse(chaveRelatorio)} /> : null),
-        [chaveRelatorio]
-    );
+    // componente do botão de PDF (recriado no "Tentar de novo" se o download falhar)
+    const [BotaoPdf, setBotaoPdf] = useState(() => carregarBotaoPdf());
 
     if (!registro) {
         return null;
@@ -214,32 +235,13 @@ export function PainelDetalhesRegistro({ registro: registroInicial }) {
                 <AvisoErro explicacao={erro} emFundoBranco />
 
                 {podeGerarPdf && (
-                    <BlobProvider key={tentativaPdf} document={documentoPdf}>
-                        {({ url, loading, error }) =>
-                            error ? (
-                                <AvisoErro
-                                    explicacao={erroLocal({
-                                        oQue: 'Não foi possível gerar o relatório em PDF.',
-                                        porque: 'O aparelho não conseguiu montar o arquivo (pode faltar memória ou o registro ter algum dado inesperado).',
-                                        oQueFazer: 'Toque em "Tentar de novo". Se continuar, feche outros aplicativos ou tente em outro aparelho.',
-                                        codigo: 'PDF',
-                                    })}
-                                    onTentarNovamente={() => setTentativaPdf((t) => t + 1)}
-                                    emFundoBranco
-                                />
-                            ) : (
-                                <a
-                                    href={loading ? undefined : url}
-                                    download={nomeArquivo}
-                                    className="app__buttonMain"
-                                    style={{ textDecoration: 'none' }}
-                                    aria-disabled={loading}
-                                >
-                                    <p>{loading ? 'Gerando PDF...' : 'Gerar Relatório em PDF'}</p>
-                                </a>
-                            )
-                        }
-                    </BlobProvider>
+                    <Suspense fallback={<BotaoPdfCarregando />}>
+                        <BotaoPdf
+                            dados={montarDadosRelatorio(registro)}
+                            nomeArquivo={nomeArquivo}
+                            onTentarCarregarDeNovo={() => setBotaoPdf(() => carregarBotaoPdf())}
+                        />
+                    </Suspense>
                 )}
 
                 {podeMarcarLancado && (

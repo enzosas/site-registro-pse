@@ -200,7 +200,7 @@ export function AuthProvider({ children }) {
 
         async function restaurar() {
             // Troca de senha em andamento: a sessão do link não é um login
-            if (false) {
+            if (TROCANDO_SENHA_AO_ABRIR) {
                 setRestaurandoSessao(false);
                 return;
             }

@@ -10,7 +10,6 @@ const EMAIL_PROTEGIDO = (import.meta.env.VITE_EMAIL_PROTEGIDO || '').trim().toLo
 
 export function PainelDetalhesUsuario({
     usuario,
-    onVoltar,
     onSucessoExclusao
 }) {
     const { usuarioId: usuarioLogadoId } = useAuth();
